@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<!--
+  烘爐地登山賽 v1.6 公開版
+  © 2026 emmetyu
+  本遊戲為學術研究與教育用途製作，非營利，採 CC BY-NC-SA 4.0 授權（姓名標示─非商業性─相同方式分享）。遊戲中出現的地名、宮廟名稱及相關內容，權利皆屬原單位所有，不在授權範圍內；本遊戲與南山福德宮無合作或授權關係。
+  史料卡的出處寫在各張卡上，不同資料說法不一的地方已在卡上註明。
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#24301f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>烘爐地登山賽 v1.6 公開版</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="烘爐地登山賽">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#24301f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",sans-serif;color:#2b2118}
+input{-webkit-user-select:text;user-select:text}
+#wrap{width:100%;height:100%;height:100dvh;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;overflow:hidden;border-radius:.4em;box-shadow:0 0 2em rgba(0,0,0,.5)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hud{position:absolute;left:0;right:0;top:0;display:none;gap:.4em;align-items:center;justify-content:space-between;
+  padding:.5em .7em;background:linear-gradient(rgba(30,22,14,.78),rgba(30,22,14,0));color:#fff5e0;font-size:.9em}
+#hud .mute{background:none;border:none;font-size:1.1em;cursor:pointer;padding:0 .1em;line-height:1}
+#hud b{font-weight:700;color:#ffd770}
+#lives{letter-spacing:.05em}
+.siltwrap{display:flex;align-items:center;gap:.3em;font-size:.85em}
+.silt{width:3em;height:.7em;border-radius:.4em;background:rgba(255,255,255,.25);overflow:hidden}
+.silt i{display:block;height:100%;width:100%;background:#7cc46a;transition:background .3s}
+.silt i.low{background:#e0a03a}
+.silt i.out{background:#d9452a}
+#toast{position:absolute;left:50%;top:3.2em;transform:translateX(-50%);padding:.45em .9em;border-radius:2em;
+  background:#fff3cf;color:#5a3a12;font-weight:700;font-size:.95em;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;
+  box-shadow:0 .2em .6em rgba(0,0,0,.3)}
+#toast.warn{background:#ffe1d6;color:#8a2c12}
+#toast.show{opacity:1}
+#count{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:6em;font-weight:900;color:#fff3cf;
+  text-shadow:0 .06em 0 #7d2b15,0 0 .3em rgba(0,0,0,.6);pointer-events:none;display:none}
+#count.small{font-size:3.6em}
+.panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(18,28,34,.72);padding:1em}
+.panel.on{display:flex}
+.box{background:#f6ecd6;border:.2em solid #8b5a2b;border-radius:.8em;padding:1.1em 1.2em;width:100%;max-height:100%;overflow:auto;
+  box-shadow:0 .4em 1.5em rgba(0,0,0,.4);line-height:1.6}
+.box h1{font-size:1.7em;color:#7a3b12;letter-spacing:.08em;text-align:center}
+.box h2{font-size:1em;color:#8b5a2b;text-align:center;margin-bottom:.6em;font-weight:500}
+.box h3{font-size:.98em;color:#7a3b12;margin:.7em 0 .2em}
+.box p{font-size:.88em;margin:.25em 0}
+.box .note{font-size:.72em;color:#8a7458;margin-top:.6em}
+.namerow{display:flex;gap:.5em;align-items:center;margin-top:.8em}
+.namerow label{font-weight:700;color:#7a3b12;font-size:.95em;white-space:nowrap}
+.namerow input{flex:1;min-width:0;font-size:1em;padding:.4em .6em;border:.12em solid #8b5a2b;border-radius:.4em;background:#fffaf0;font-family:inherit;color:#2b2118}
+.btn{display:block;margin:.9em auto 0;padding:.55em 2.2em;font-size:1.1em;font-weight:700;color:#fff;background:#b5482a;border:none;
+  border-radius:2em;cursor:pointer;font-family:inherit;box-shadow:0 .2em 0 #7d2b15}
+.btn:active{transform:translateY(.15em);box-shadow:none}
+.btn.sub{background:#8b5a2b;box-shadow:0 .2em 0 #5c3a19;font-size:.95em}
+.row2{display:flex;gap:.6em;justify-content:center;align-items:center;margin-top:.9em}
+.row2 .btn{margin:0;padding:.5em 1.4em}
+.stats{display:flex;justify-content:space-around;margin:.5em 0;text-align:center}
+.stats div{font-size:.74em;color:#8b5a2b}
+.stats b{display:block;font-size:1.55em;color:#7a3b12}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.45em;margin-top:.4em}
+.card{border-radius:.5em;padding:.5em .4em;text-align:center;font-size:.88em;cursor:pointer;border:.15em solid #c9a66b;background:#fffaf0}
+.card.got{background:linear-gradient(#fff6d8,#f3dfa6);font-weight:700;color:#6a3a10}
+.card.miss{color:#a8957a;border-style:dashed;cursor:default}
+.card small{display:block;font-weight:400;font-size:.8em;color:#8b6a40}
+table.rank{width:100%;border-collapse:collapse;font-size:.85em;margin-top:.3em}
+table.rank th{color:#8b5a2b;font-weight:500;border-bottom:.1em solid #c9a66b;padding:.2em .3em;text-align:left}
+table.rank td{padding:.25em .3em;border-bottom:.06em dashed #dcc69a}
+table.rank td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.rank tr.me td{background:#ffe7a8;font-weight:700}
+.empty{font-size:.82em;color:#a8957a;text-align:center;padding:.4em}
+.linkbtn{background:none;border:none;color:#a8957a;font-size:.72em;text-decoration:underline;cursor:pointer;font-family:inherit;display:block;margin:.4em auto 0}
+.toggles{margin-top:.2em !important}
+.toggles .linkbtn{margin:.2em .7em 0}
+/* 模式與航段選項 */
+.optrow{display:flex;align-items:center;gap:.5em;margin:.45em 0}
+.optrow .ol{font-weight:700;color:#7a3b12;font-size:.9em;white-space:nowrap;width:2.6em}
+.chips{display:flex;flex-wrap:wrap;gap:.35em}
+.chip{font-family:inherit;font-size:.88em;padding:.35em .8em;border-radius:2em;border:.12em solid #8b5a2b;background:#fffaf0;color:#6a3a10;cursor:pointer}
+.chip.on{background:#b5482a;color:#fff;border-color:#7d2b15;font-weight:700}
+.chip.dis{opacity:.35;pointer-events:none}
+#mintTrack{position:relative;height:5.4em;margin:.9em .3em .4em;background:linear-gradient(#3b2410,#6a4218);border-radius:.7em;border:.18em solid #8b5a2b;overflow:hidden}
+#mintSlot{position:absolute;left:41%;width:18%;top:.5em;bottom:.5em;border-radius:45% 45% .5em .5em;background:radial-gradient(#fff0a8,#d9a441 70%);box-shadow:0 0 1em #ffd770}
+#mintSlot:after{content:"聚寶盆";position:absolute;left:0;right:0;bottom:.2em;text-align:center;font-size:.7em;font-weight:900;color:#7a3b12}
+#mintCoin{position:absolute;top:50%;left:50%;width:2.4em;height:2.4em;margin:-1.2em 0 0 -1.2em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#e0b040 55%,#a8741a);border:.15em solid #8b5a1a;display:flex;align-items:center;justify-content:center;font-weight:900;color:#7a4a10;font-size:.95em}
+#mintCoin.drop{animation:coindrop .5s ease-in forwards}
+@keyframes coindrop{to{transform:translateY(1.6em) scale(.6);opacity:.2}}
+#mintMsg{text-align:center;font-weight:700;color:#7a3b12;min-height:1.6em;font-size:1em !important}
+.stagedesc{text-align:center;font-size:.82em !important;color:#8b5a2b;margin:.2em 0 .2em !important}
+#tideTag{position:absolute;left:50%;top:6.4em;transform:translateX(-50%);display:none;padding:.25em .8em;border-radius:2em;font-size:.8em;font-weight:700;color:#fff;background:rgba(90,100,110,.9);white-space:nowrap;pointer-events:none}
+#tideTag.warn{background:rgba(200,120,30,.92)}
+/* 規則小卡 */
+.deck{width:100%;display:flex;flex-direction:column;align-items:center;perspective:60em}
+.rcard{width:88%;min-height:28em;background:linear-gradient(#fffaf0,#f3e2b8);border:.25em solid #8b5a2b;border-radius:1em;
+  padding:1.2em 1.2em 1em;box-shadow:0 .5em 1.5em rgba(0,0,0,.45);text-align:center;display:flex;flex-direction:column;align-items:center;
+  transition:transform .2s ease-in,opacity .2s;transform-style:preserve-3d;cursor:pointer;position:relative}
+.rcard.out{transform:rotateY(-90deg);opacity:.3}
+.rcard.inpre{transform:rotateY(90deg);opacity:.3;transition:none}
+.rcard .pg{position:absolute;top:.6em;right:.9em;font-size:.75em;color:#a8875a}
+.rcard .tag{font-size:.75em;color:#fff;background:#b5482a;border-radius:2em;padding:.1em .8em;margin-bottom:.6em}
+.rcard .ill{height:9em;display:flex;align-items:center;justify-content:center;gap:.8em;margin:.3em 0 .6em}
+.rcard .ill svg{height:7.5em;width:auto;max-width:44%}
+.rcard h3{font-size:1.35em;color:#7a3b12;margin:.2em 0 .4em}
+.rcard p{font-size:.95em;line-height:1.7;margin:.2em 0}
+.rcard .hint{margin-top:auto;font-size:.72em;color:#a8875a;padding-top:.6em}
+.keys{display:flex;flex-direction:column;align-items:center;gap:.3em}
+.keys span{display:inline-block;min-width:2.2em;padding:.25em .5em;margin:0 .15em;border:.12em solid #8b5a2b;border-bottom-width:.3em;border-radius:.4em;background:#fff;font-weight:700;color:#5a3a12}
+.dots{display:flex;gap:.45em;margin:.9em 0 .2em}
+.dots i{width:.6em;height:.6em;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:#ffd770;transform:scale(1.25)}
+.linkbtn.light{color:#e8d9b8}
+/* 橫式版面 */
+.land .box{max-width:36em}
+.land .rcard{min-height:16em;width:90%;flex-direction:row;align-items:stretch;gap:1em;padding:1.2em 1.4em}
+.land .rcard .ill{width:40%;height:auto;margin:0}
+.land .rcard .ill svg{height:8.5em}
+.land .rcard .txt{align-items:flex-start;text-align:left;flex:1}
+.land #count{top:28%}
+.land #toast{top:4.4em}
+.rcard .txt{display:flex;flex-direction:column;align-items:center;flex:1;width:100%}
+/* 說書人對話框 */
+#talk{position:absolute;left:.7em;right:.7em;bottom:5.6em;display:none;gap:.8em;align-items:flex-start;
+  background:linear-gradient(#fffaf0,#f3e2b8);border:.22em solid #8b5a2b;border-radius:.8em;padding:.8em .9em;
+  box-shadow:0 .4em 1.2em rgba(0,0,0,.45);cursor:pointer}
+#talk.on{display:flex;animation:talkin .25s ease-out}
+@keyframes talkin{from{transform:translateY(1em);opacity:0}to{transform:none;opacity:1}}
+#talk .av{flex:0 0 4.2em;height:4.2em;border-radius:50%;background:#e8d3a5;border:.15em solid #8b5a2b;overflow:hidden}
+#talk .av svg{width:100%;height:100%}
+#talk .bd{flex:1;min-width:0}
+#talk .cardline{font-size:.8em;font-weight:700;color:#7a3b12;background:#ffe7a8;border-radius:.3em;padding:.15em .5em;margin-bottom:.35em;width:max-content;max-width:100%}
+#talk .nm{display:inline-block;font-size:.8em;font-weight:700;color:#fff;background:#8b5a2b;border-radius:.3em;padding:.05em .6em;margin-bottom:.3em}
+#talk .tx{font-size:1em;line-height:1.65;min-height:3.3em;color:#2b2118}
+#talk .nx{text-align:right;font-size:.85em;font-weight:700;color:#b5482a;margin-top:.2em;animation:blink 1s infinite}
+#talk .pause{position:absolute;top:-1.6em;left:.4em;font-size:.75em;color:#fff3cf;background:rgba(30,22,14,.7);border-radius:1em;padding:.1em .7em}
+@keyframes blink{50%{opacity:.35}}
+.land #talk{left:50%;right:auto;width:36em;transform:translateX(-50%);bottom:5em}
+.land #talk.on{animation:none}
+#talk.top{bottom:auto;top:3em}
+#talk.top .pause{top:auto;bottom:-1.6em}
+/* 即時排名榜 */
+#board{position:absolute;left:.5em;bottom:6.4em;display:none;flex-direction:column;gap:.2em;font-size:.78em;pointer-events:none}
+#board .row{display:flex;align-items:center;gap:.4em;background:rgba(30,22,14,.68);color:#fff5e0;border-radius:.45em;padding:.2em .6em .2em .35em;min-width:9.5em}
+#board .row.me{background:rgba(196,87,47,.92);font-weight:700;box-shadow:0 0 0 .12em #ffd770}
+#board .pos{font-weight:900;color:#ffd770;width:1.1em;text-align:center}
+#board .sw{width:.75em;height:.75em;border-radius:.2em;flex:none}
+#board .nm2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6em}
+#board .tm2{margin-left:auto;font-size:.85em;color:#d8f0c8;padding-left:.3em}
+#raceRes{display:flex;flex-direction:column;gap:.25em;margin-top:.3em}
+#raceRes .row{display:flex;align-items:center;gap:.5em;background:#fffaf0;border:.1em solid #dcc69a;border-radius:.45em;padding:.3em .6em;font-size:.9em}
+#raceRes .row.me{background:#ffe7a8;font-weight:700;border-color:#c98a3c}
+#raceRes .pos{font-weight:900;color:#b5482a;width:1.2em;text-align:center}
+#raceRes .sw{width:.8em;height:.8em;border-radius:.2em;flex:none}
+#raceRes .tm2{margin-left:auto;color:#6a5a40;font-size:.9em}
+#board .ttl{font-size:.8em;color:#fff5e0;text-shadow:0 1px 2px #000;padding-left:.2em}
+/* 取得史料卡的大卡片 */
+#pop{position:absolute;left:50%;top:30%;width:13em;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;
+  background:linear-gradient(#fffaf0,#f3dfa6);border:.25em solid #8b5a2b;border-radius:.8em;padding:.8em;text-align:center;
+  box-shadow:0 0 0 .3em rgba(255,215,112,.6),0 .5em 1.5em rgba(0,0,0,.45)}
+#pop .t{font-size:.8em;color:#b5482a;font-weight:700;letter-spacing:.1em}
+#pop .n{font-size:1.6em;font-weight:900;color:#6a3a10;margin:.15em 0}
+#pop .e{font-size:.8em;color:#8b6a40}
+#pop .x{font-size:.9em;color:#c62f22;font-weight:700;margin-top:.3em}
+#pop.go{animation:popcard 1.8s ease-out forwards}
+@keyframes popcard{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-8deg)}
+  15%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(2deg)}
+  25%{transform:translate(-50%,-50%) scale(1) rotate(0)}
+  75%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(120%,-260%) scale(.3)}}
+#pad{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:.8em;pointer-events:none}
+#pad .grp{display:flex;gap:.6em;pointer-events:auto}
+#pad button{width:3.8em;height:3.8em;border-radius:50%;border:.15em solid rgba(255,255,255,.6);background:rgba(30,22,14,.45);
+  color:#fff;font-size:1.05em;font-weight:700;font-family:inherit;touch-action:none}
+#pad button.on{background:rgba(181,72,42,.8)}
+#pad .grp.mid{position:absolute;left:50%;bottom:.8em;transform:translateX(-50%)}
+#pad button.item{width:4.2em;height:4.2em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05em;background:rgba(122,59,18,.75);border-color:#ffd770}
+#pad button.item span{font-size:1.5em;line-height:1}
+#pad button.item small{font-size:.62em;color:#ffe7a8}
+#pad button.item{position:relative}
+#itemNext{position:absolute;right:-.5em;top:-.4em;width:1.9em;height:1.9em;border-radius:50%;background:#fff3cf;border:.12em solid #8b5a2b;display:none;align-items:center;justify-content:center;font-style:normal;font-size:.8em}
+#pad button.item:disabled{opacity:.45;border-color:rgba(255,255,255,.5)}
+#pad button.item.ready{animation:itempulse 1s infinite}
+@keyframes itempulse{50%{box-shadow:0 0 0 .3em rgba(255,215,112,.6)}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv"></canvas>
+  <div id="hud">
+    <span>⏱ <b id="tm">0.0</b></span>
+    <span id="lives">❤️❤️❤️</span>
+    <span>🧺 <b id="cg">0</b></span>
+    <span>📜 <b id="cd">0/6</b></span>
+    <span>🏁 <b id="pl">1/4</b></span>
+    <span class="siltwrap" id="stamLbl">體力</span><span class="siltwrap"><span class="silt"><i id="sb"></i></span></span>
+    <button id="muteBtn" class="mute">🔊</button>
+  </div>
+  <div id="toast"></div>
+  <div id="tideTag"></div>
+  <div id="board"></div>
+  <div id="count"></div>
+  <div id="talk"><span class="pause">⏸ 時間暫停中</span><div class="av" id="talkAv"></div><div class="bd"><div class="cardline" id="talkCard"></div><span class="nm" id="talkNm"></span><div class="tx" id="talkTx"></div><div class="nx" id="talkNx">繼續 ▶</div></div></div>
+  <div id="pop"><div class="t">取得史料卡</div><div class="n" id="popN"></div><div class="e" id="popE"></div><div class="x" id="popX"></div></div>
+  <div id="pad">
+    <div class="grp"><button data-k="left">◀</button><button data-k="right">▶</button></div>
+    <div class="grp mid"><button id="itemBtn" class="item" disabled><span id="itemIc">—</span><small>道具</small><i id="itemNext"></i></button></div>
+    <div class="grp"><button data-k="down">放慢</button><button data-k="up">快走</button></div>
+  </div>
+
+  <div class="panel on" id="startP"><div class="box">
+    <h1>烘爐地登山賽</h1>
+    <h2 id="subTitle">古早香客篇・南勢角 → 山頂</h2>
+    <div class="optrow"><span class="ol">篇章</span><div class="chips" id="eraChips">
+      <button class="chip" data-era="old">古早香客篇</button><button class="chip" data-era="modern">現代篇</button></div></div>
+    <div class="optrow"><span class="ol">模式</span><div class="chips" id="modeChips">
+      <button class="chip" data-mode="race">香客競走</button><button class="chip" data-mode="solo">獨自上山</button></div></div>
+    <div class="optrow"><span class="ol">方式</span><div class="chips" id="vehChips">
+      <button class="chip" data-veh="walk">🚶 步行</button><button class="chip" data-veh="moto">🛵 騎機車</button></div></div>
+    <div class="optrow"><span class="ol">難度</span><div class="chips" id="diffChips">
+      <button class="chip" data-diff="easy">簡單</button><button class="chip" data-diff="normal">普通</button><button class="chip" data-diff="hard">困難</button></div></div>
+    <div class="optrow"><span class="ol">路段</span><div class="chips" id="stageChips">
+      <button class="chip" data-stage="all">全程</button><button class="chip" data-stage="foot">山腳</button><button class="chip" data-stage="mid">山腰</button><button class="chip" data-stage="top">山頂</button><button class="chip" data-stage="jan" id="janChip">🎂 二月初二</button></div></div>
+    <p class="stagedesc" id="stageDesc"></p>
+    <div class="namerow"><label for="nameIn">香客名字</label><input id="nameIn" maxlength="10" placeholder="輸入名字（最多 10 字）"></div>
+    <button class="btn" id="goBtn">出發</button>
+    <div class="row2 toggles"><button class="linkbtn" id="muteStart" style="font-size:.85em;color:#8b5a2b;text-decoration:none">🔊 音效：開</button><button class="linkbtn" id="voiceStart" style="font-size:.85em;color:#8b5a2b;text-decoration:none">🗣 語音：開</button></div>
+    <h3 id="rankStartTitle">排行榜</h3>
+    <div id="rankStart"></div>
+    <p class="note">史料卡取自廟方資料與報導，說法不一的地方已在卡上註明，正式使用前請以方志核對。排行榜只存在這台裝置的瀏覽器裡。<br>⚖️ 本遊戲為學術研究與教育用途製作，非營利，採 CC BY-NC-SA 4.0 授權（姓名標示─非商業性─相同方式分享）。遊戲中出現的地名、宮廟名稱及相關內容，權利皆屬原單位所有，不在授權範圍內；本遊戲與南山福德宮無合作或授權關係。<br>© 2026 emmetyu　版本 v1.6 公開版</p>
+  </div></div>
+
+  <div class="panel" id="rulesP"><div class="deck">
+    <div class="rcard" id="rcard"></div>
+    <div class="dots" id="dots"></div>
+    <div class="row2"><button class="btn sub" id="prevBtn">上一張</button><button class="btn" id="nextBtn">下一張</button></div>
+    <button class="linkbtn light" id="skipBtn">跳過說明，直接出發</button>
+  </div></div>
+
+  <div class="panel" id="resultP"><div class="box">
+    <h1 id="rTitle">登頂了！</h1>
+    <h2 id="finishText"></h2>
+    <div class="stats">
+      <div>名次<b id="rPlace">1</b></div>
+      <div>時間<b id="rTime">0</b>秒</div>
+      <div>剩餘生命<b id="rLives">0</b></div>
+      <div>供品<b id="rCargo">0</b></div>
+      <div id="rMintBox">錢母<b id="rMint">0</b></div>
+      <div>史料卡<b id="rCards">0/6</b></div>
+      <div>分數<b id="rScore">0</b></div>
+    </div>
+    <p id="rLearn"></p>
+    <h3 id="raceResTitle">比賽結果</h3>
+    <div id="raceRes"></div>
+    <h3 id="rRankTitle">排行榜</h3>
+    <div id="rankResult"></div>
+    <h3>史料卡（點開來看）</h3>
+    <div class="cards" id="cardGrid"></div>
+    <div class="row2">
+      <button class="btn" id="againBtn">再玩一次</button>
+      <button class="btn sub" id="homeBtn">換人玩</button>
+    </div>
+    <button class="linkbtn" id="clearBtn">清除排行榜</button>
+  </div></div>
+
+  <div class="panel" id="mintP"><div class="box">
+    <h1>換錢母</h1>
+    <h2>銅板左右跑，對準聚寶盆按「投！」</h2>
+    <div id="mintTrack"><div id="mintSlot"></div><div id="mintCoin">10</div></div>
+    <p id="mintMsg"></p>
+    <div class="stats"><div>剩下銅板<b id="mintLeft">3</b></div><div>換到錢母<b id="mintGot">0</b></div></div>
+    <button class="btn" id="mintBtn">投！</button>
+    <p class="note">廟裡的做法是「大錢換小錢」，換到的錢母放在皮夾裡不要花掉。遊戲裡每枚錢母 +400 分。</p>
+  </div></div>
+
+  <div class="panel" id="cardP"><div class="box">
+    <h1 id="cName" style="font-size:1.4em"></h1>
+    <h2 id="cEra"></h2>
+    <p id="cText"></p>
+    <h3>從遊戲裡看到的</h3>
+    <p id="cLearn"></p>
+    <p class="note" id="cSrc"></p>
+    <button class="btn sub" id="cClose">關閉</button>
+  </div></div>
+</div></div>
+
+<script>
+'use strict';
+/* ========== 史料卡資料 ==========
+   示範文字，請以方志與相關研究核對。
+   之後可以改成由知識圖譜（YAML → JSON）轉出的資料，格式維持一樣即可。 */
+
+const OLD_CARDS = [
+  { name:'中和這個名字', era:'清代～戰後・南勢角山腳',
+    text:'中和一帶原本是平埔族秀朗社活動的地方。清代漳州移民來開墾，有「中坑」和「漳和」兩個庄頭，後來各取一字，合稱「中和」。南勢角就在中和南邊的山腳下，是上烘爐地的起點。',
+    learn:'很多地名是把兩個舊庄名各取一字拼起來的，看地名可以追到開墾時的聚落。',
+    src:'出處：中和地名沿革（網路整理文章，轉述地方文獻），待以《中和市志》核對。' },
+  { name:'運煤的中和支線', era:'戰後・南勢角',
+    text:'中和、土城一帶的山區以前產煤。台鐵新店線停駛後，另外從板橋鋪了一條到南勢角的支線，全長約 6.2 公里，主要載煤炭和水泥，不載客。煤業沒落後，這條線在 1990 年停駛，舊車站的位置後來蓋了捷運南勢角站。',
+    learn:'今天的捷運站和馬路，常常就是舊鐵路的路線；交通建設會一層一層疊上去。',
+    src:'出處：聯合新聞網 2022 年報導（引《人間福報》）；健行筆記〈南勢角山〉。' },
+  { name:'茶園裡的石頭祠', era:'清代・南勢角山',
+    text:'烘爐地的土地公，最早只是山上茶農用幾塊石板搭起來的小祠，守護山坡上的茶園。廟方說是「三塊石板」搭成的。這座最早的小廟，現在還保存在正殿後方。',
+    learn:'很多大廟一開始都只是路邊、田邊的小祠，跟著地方發展才慢慢擴大。',
+    src:'出處：《理財周刊》引廟方資料；健行筆記〈南勢角山〉。' },
+  { name:'呂德進與建廟年代', era:'清代乾隆年間',
+    text:'廟方說法是：清乾隆元年（1736），福建漳州府人呂德進到南勢角開墾時建了這座土地公廟。不過也有報導寫成乾隆四年（1739），甚至說呂德進是漳州客家人。不同資料的說法不一樣。',
+    learn:'同一件事，不同資料會有不同記載。查歷史時要把每個說法的出處列出來比對，不要只看一種。',
+    src:'出處：《理財周刊》引廟方資料（1736）；《民報》報導（1739，漳州客家）。兩說並存，待考。' },
+  { name:'烘爐地', era:'地名・南勢角山',
+    text:'這一帶三面環山，中間凹下去，形狀像一個「烘爐」，所以叫烘爐地。烘爐是以前農家煮飯、燒水、煎藥用的小火爐，又叫「風爐」；南勢角山也有人叫「風爐塞山」。',
+    learn:'地名常常是用生活裡熟悉的東西來比喻地形。',
+    src:'出處：《民報》報導；健行筆記〈南勢角山〉；《豐年》雜誌〈難忘「烘爐」歲月〉。' },
+  { name:'游家改建小廟', era:'戰後・民國 41 年（1952）',
+    text:'南勢角開發時，主要有呂家和游家兩大家族。民國 41 年（1952），游家為了感謝土地公保佑，發起把原本的小廟改建。香客越來越多，廟也一次比一次大。',
+    learn:'地方家族出錢出力修廟，廟宇也成為家族和地方連結的地方。',
+    src:'出處：健行筆記〈南山福德宮〉段落；《理財周刊》引廟方資料。' },
+  { name:'信徒集資擴建', era:'戰後・民國 56～60 年代',
+    text:'之後信徒又幾次集資擴建：有資料寫 1967 年由呂家募捐，有的寫 1968 年，也有寫民國 56 年、60 年陸續增建。年份說法不一，但可以看出戰後香火越來越旺。',
+    learn:'記載年份對不上時，先記下各家說法，再找更原始的資料（例如廟誌、碑記）確認。',
+    src:'出處：健行筆記（1967 呂氏）；《理財周刊》（1952、1968）；《理財周刊》另一篇（民國 41、56、60 年）。待以碑記核對。' },
+  { name:'南勢角山頂', era:'地理・海拔約 302 公尺',
+    text:'南勢角山海拔約 302 公尺，山頂有三等三角點，是台灣小百岳之一。從這裡往北看，可以看到台北盆地、新店溪和大漢溪，遠一點還有觀音山和淡水河口。',
+    learn:'站在高處看盆地，就能理解河流怎麼把台北盆地串起來。',
+    src:'出處：健行筆記〈南勢角山〉；《理財周刊》。' }
+];
+/* 說書人：每張史料卡一位，拿到卡時出來講古（台詞依史料卡改寫） */
+const OLD_NPCS = [
+  { who:'柑仔店頭家', look:'merchant',
+    lines:['要上烘爐地拜土地公喔？先在南勢角這裡買香、買金紙。',
+           '老一輩講，中和這個名，是「中坑」和「漳和」兩個庄頭各拿一個字湊起來的。'] },
+  { who:'挖煤的礦工', look:'miner',
+    lines:['這附近的山裡有煤，我們每天都要下坑挖煤。',
+           '挖出來的煤，靠板橋接過來的鐵路運出去，那條線只載貨，不載人喔。'] },
+  { who:'土地公', look:'tudigong',
+    lines:['呵呵，少年仔，我就是這裡的土地公啦。',
+           '最早我住的，只是茶農用幾塊石板搭起來的小祠，幫大家顧山上的茶園。'] },
+  { who:'廟公', look:'boatman',
+    lines:['廟裡的說法是，乾隆初年有一位從漳州來的呂德進，在南勢角開墾，蓋了這間小廟。',
+           '不過有的寫乾隆元年，有的寫乾隆四年，你如果有興趣，可以再去查查看。'] },
+  { who:'種茶阿伯', look:'farmer',
+    lines:['你看四周，三面都是山，中間凹下去，像不像一個烘爐？',
+           '烘爐就是以前煮飯、燒水用的小火爐，所以這裡叫做烘爐地。'] },
+  { who:'土地公', look:'tudigong',
+    lines:['民國四十一年，山下游家感謝我保佑，出來把小廟改建。',
+           '上山的人越來越多，我這個老人家也跟著熱鬧起來囉！'] },
+  { who:'呂家頭家', look:'merchant',
+    lines:['後來我們呂家也出來募款，大家出錢出力，把廟再擴建。',
+           '一次比一次大，山上越來越熱鬧，再加油一下，山頂就在前面了！'] },
+  { who:'登山的老師', look:'tea',
+    lines:['到山頂囉！這裡是南勢角山，大約三百公尺高。',
+           '往北看，台北盆地、新店溪、大漢溪都在眼前，遠遠還看得到觀音山。'] }
+];
+
+/* ========== 路段（關卡） ========== */
+const WL = 15000;   // 全程長度
+const STAGES = {
+  all:  { name:'全程', d0:0,     d1:15000, from:'南勢角', to:'山頂', mins:'約 2 分鐘' },
+  foot: { name:'山腳', d0:0,     d1:5000,  from:'南勢角', to:'茶園', mins:'約 40 秒' },
+  mid:  { name:'山腰', d0:5000,  d1:10000, from:'茶園',   to:'山腰', mins:'約 45 秒' },
+  top:  { name:'山頂', d0:10000, d1:15000, from:'山腰',   to:'山頂', mins:'約 45 秒' }
+};
+const FINISH_TEXTS = {
+  foot: '山腳下的南勢角，是香客、礦工和茶農往來的地方。',
+  mid:  '你走過茶園和石頭祠——烘爐地的土地公，就是從茶園裡的小祠開始的。',
+  top:  '小廟經過游家、呂家和信徒一次次擴建，才有後來的南山福德宮和大土地公像。',
+  all:  '從南勢角一路爬到山頂，你走完了早期香客上烘爐地拜土地公的路。（山頂那尊大土地公像是民國 84 年才完成的，早期香客還看不到喔！）'
+};
+const MODES = { race:'香客競走', solo:'獨自上山' };
+/* 上山方式：步行或騎機車 */
+const VEHS = {
+  walk: { name:'步行', base:140, fast:232, slow:40, boost:315, slope:1.0,  drain:0.13, recover:0.30, rivalBase:[150,160,168], par:90,
+          up:'快走', down:'放慢', bar:'體力', tired:'喘不過氣，停下來休息一下', tiredV:'好喘，休息一下', fail:'體力不支，只好下山了！', actor:'香客' },
+  moto: { name:'機車', base:190, fast:310, slow:50, boost:400, slope:0.75, drain:0.10, recover:0.32, rivalBase:[215,225,235], par:130,
+          up:'油門', down:'煞車', bar:'引擎', tired:'引擎過熱熄火了！等它涼一下', tiredV:'熄火了', fail:'摔車了！', actor:'騎士' }
+};
+const OLD_STAGES = JSON.parse(JSON.stringify(STAGES)), OLD_FINISH = Object.assign({}, FINISH_TEXTS);
+let mode = 'race', stageId = 'all', ST = STAGES.all, veh = 'walk', VEH = VEHS.walk, era = 'old', ride = 'walk';
+const PARK = 7300;   // 現代篇機車路線：停車場（之後改用走的）
+
+/* ========== 遊戲參數（要調難度改這裡） ========== */
+const LW = 480, LH = 800;     // 邏輯畫面大小
+const FLOW = -25;             // 一般坡度（負數＝把人往山下拉）
+let FLOW_RAPID = -75;         // 陡坡石階
+let FLOW_TIDE = 0;
+const R = 20;                 // 角色的碰撞半徑
+const BOAT_SCALE = 2.0;       // 角色的大小
+let LIVES = 3;              // 起始生命數
+let MAX_LIVES = 5;          // 生命上限
+const CHARM_BONUS = 200;      // 命滿時吃平安符的加分
+let SILT_RATE = 0;            // （登山版不使用淤積）
+let SILT_MAX = 0.5;
+let INVULN = 1.6;           // 被撞後無敵秒數
+const ITEM_SLOTS = 2;          // 最多可以存幾個道具
+const CARGO_SCORE = 300;      // 每份供品帶到山頂的分數
+const CARGO_MAX = 5;          // 最多帶幾份
+const CARGO_SLOW = 0.05;      // 每多一份，最高速度少 5%
+const ITEMS = {
+  wind:  { icon:'🍵', name:'青草茶', desc:'體力回滿，衝 4 秒' },
+  raft:  { icon:'🪵', name:'柴枝', desc:'丟在身後擋對手' },
+  flag:  { icon:'🧧', name:'香火袋', desc:'擋掉一次撞擊' },
+  gong:  { icon:'🧨', name:'鞭炮', desc:'前方對手嚇一跳減速' }
+};
+const RANK_PREFIX = 'hld-rank-v1-';
+const NAME_KEY = 'hld-name';
+
+/* ========== 難度：一次調整一組參數 ========== */
+const DIFFS = {
+  easy:   { name:'簡單', lives:5, maxLives:6, gap:300, charmEvery:3, steep:-45, tideOn:3, rival:0.85, catchup:0.08, invuln:2.2, drain:0.7 },
+  normal: { name:'普通', lives:3, maxLives:5, gap:250, charmEvery:5, steep:-60, tideOn:5, rival:1.0,  catchup:0.22, invuln:1.6, drain:1.0 },
+  hard:   { name:'困難', lives:2, maxLives:4, gap:205, charmEvery:9, steep:-78, tideOn:7, rival:1.12, catchup:0.30, invuln:1.2, drain:1.3 }
+};
+let diff = 'normal', DF = DIFFS.normal;
+
+/* 地形：陡坡石階、涼亭、山頂段的山霧 */
+const OLD_RAPIDS = [[1500,2200],[3700,4500],[6000,6800],[7900,8800],[11500,12200],[12900,13700]];   // 陡坡石階
+const OLD_DROPS = [2600, 6950, 10450];
+const RAPIDS = [], DROPS = [];                                                       // 涼亭（補體力）
+const TIDE = { d0:10000, d1:WL + 200, period:16, on:5 };   // 每 16 秒起霧幾秒
+
+const OLD_CPS = [
+  { d:1000,  off:-0.45, card:0, bld:'shop',   sign:'香' },                // 中和地名
+  { d:3000,  off: 0.45, card:1, bld:'mine' },                            // 中和支線、煤礦
+  { d:5600,  off:-0.45, card:2, bld:'stone',  temple:true },             // 石頭祠
+  { d:7400,  off: 0.45, card:3, bld:'tea' },                             // 呂德進
+  { d:9300,  off:-0.45, card:4, bld:'stove' },                           // 烘爐地
+  { d:11000, off: 0.45, card:5, bld:'mazu',   sign:'福德宮', temple:true },   // 游家改建
+  { d:12500, off:-0.45, card:6, bld:'temple', sign:'南山' },              // 擴建
+  { d:14300, off: 0.40, card:7, bld:'port',   sign:'△' }                 // 山頂
+];
+const OLD_TOWNS = [
+  { d:170,    side:-1, name:'南勢角山腳', b:true },
+  { d:1000,   side:-1, name:'南勢角街仔', b:true },
+  { d:3000,   side: 1, name:'煤礦坑口', b:true },
+  { d:5170,   side:-1, name:'茶園入口', b:true },
+  { d:5600,   side:-1, name:'石頭祠', b:true },
+  { d:7400,   side: 1, name:'茶寮', b:true },
+  { d:9300,   side:-1, name:'烘爐地', b:true },
+  { d:10170,  side:-1, name:'山腰', b:true },
+  { d:11000,  side: 1, name:'土地公廟', b:true },
+  { d:12500,  side:-1, name:'廟埕', b:true },
+  { d:14300,  side: 1, name:'三角點', b:true }
+];
+
+function rnd(i){ const x = Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); }
+function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+
+/* 碼頭和起點旁邊，河岸往內彎，多留一塊陸地放建築 */
+const OLD_SCENES = [
+  { d:170,   side:-1, type:'gate', text:'南勢角' },
+  { d:5170,  side:-1, type:'gate', text:'茶園' },
+  { d:10170, side:-1, type:'gate', text:'山腰' },
+  { d:WL+80, side:-1, type:'fort' }
+];
+const CARDS = [], NPCS = [], CPS = [], TOWNS = [], SCENES = [];
+let BENDS = [];
+function bend(d){
+  let sh = 0, nar = 0;
+  for (const B of BENDS){
+    const z = (d - B.d)/260; if (z > 3 || z < -3) continue;
+    const g = Math.exp(-z*z)*B.k; sh -= B.side*40*g; nar += 34*g;
+  }
+  return [sh, nar];
+}
+function upNarrow(d){ return 18*clamp((d - 11000)/2500, 0, 1); }   // 越接近山頂，山路越窄
+function roadK(d){ return (era === 'modern' && veh === 'moto') ? clamp((PARK + 300 - d)/600, 0, 1) : 0; }
+function cx(d){ return 240 + 60*Math.sin(d/560) + 20*Math.sin(d/230+1.3) + roadK(d)*35*Math.sin(d/300+0.5) + bend(d)[0]; }   // 山路彎來彎去
+function baseHalf(d){ return 138 + 14*roadK(d) + 12*Math.sin(d/500+2) - bend(d)[1] - upNarrow(d); }
+function bldX(d, side){ return clamp(cx(d) + side*(baseHalf(d) + 48), 50, LW - 50); }
+function siltK(d){ return 0.75 + 0.25*Math.sin(d/900); }
+let silt = 0;
+function half(d){ return baseHalf(d)*(1 - silt*siltK(d)); }
+
+function inRapid(d){ return RAPIDS.some(z => d >= z[0] && d <= z[1]); }
+function inTideZone(d){ return d >= TIDE.d0 && d <= TIDE.d1; }
+function tidePhase(){ return T % TIDE.period; }
+function tideOn(d){ return inTideZone(d) && tidePhase() < TIDE.on; }
+function flowAt(d){ return (inRapid(d) ? FLOW_RAPID : FLOW)*VEH.slope; }   // 坡度把人往山下拉
+function driftAt(d){ return 0; }
+
+/* 障礙物：石頭、樹叢（不會動）與下山的挑夫（左右走） */
+const SANDS = [], LOGS = [], CHARMS = [], BOXES = [], CARGOS = [], CARS = [];
+let AVOID = [];
+function clearSpot(d){
+  return !AVOID.some(a => Math.abs(a[0] - d) < a[1]) && !SANDS.some(o => Math.abs(o.d - d) < 90) && !LOGS.some(o => Math.abs(o.d - d) < 90) && !CHARMS.some(o => Math.abs(o.d - d) < 70);
+}
+
+/* ==================== 現代篇資料 ==================== */
+const M_SRC_NOTE = '（網路報導與整理文章，待以廟誌、碑記核對）';
+const MODERN_CARDS = [
+  { name:'捷運南勢角站', era:'現代・山腳',
+    text:'捷運中和線的終點站，1998 年底通車，蓋在舊中和火車站的原址上。以前從板橋過來的中和支線只載煤炭和水泥，1990 年停駛、1992 年拆光，鐵軌的位置後來變成板南路。',
+    learn:'同一個地方，從運煤的火車站變成捷運站，交通方式換了，人潮也跟著換了。',
+    src:'出處：聯合新聞網 2022 年報導（引《人間福報》）；捷運南勢角站資料。' + M_SRC_NOTE },
+  { name:'中和緬甸街', era:'現代・南勢角',
+    text:'南勢角站附近的華新街，有很多從緬甸來的華僑開的店，被叫做「緬甸街」。2008 年時，中和大約住了 4 萬名緬甸華僑，約占中和人口的一成。',
+    learn:'移民會把家鄉的口味帶進來，一條街就能看出地方人口的組成。',
+    src:'出處：維基百科「中和區」條目（2008 年數字）。' + M_SRC_NOTE },
+  { name:'南勢角山登山步道', era:'現代・步道',
+    text:'走路上烘爐地的人，很多會走登山步道和石階。南勢角山海拔約 302 公尺，是台灣小百岳之一，山頂有三等三角點和「忘憂亭」，往西還可以一路縱走到土城的天上山。',
+    learn:'香客走的路，現在也是大家運動、爬山的步道。',
+    src:'出處：健行筆記〈南勢角山〉。' + M_SRC_NOTE },
+  { name:'國道上看得到的土地公', era:'現代・國道三號',
+    text:'開車經過國道三號（北二高）中和段，遠遠就看得到山上的大土地公。有資料說 1997 年在神像兩旁加了「雙龍護駕」造型，讓它成為北二高北上很醒目的地標。',
+    learn:'大型神像不只是信仰，也變成大家認路的地標。',
+    src:'出處：udn 部落格〈烘爐地南山福德宮〉（2010）；uptogo 整理文章。' + M_SRC_NOTE },
+  { name:'財神殿', era:'現代・南山福德宮',
+    text:'財神殿供奉五路財神：中路是趙公明，另外四路是他的四位部將，代表四面八方。財神殿落成的年份，有的寫 2010 年，有的寫民國 100 年（2011），說法不一。',
+    learn:'土地公廟後來加蓋財神殿，可以看出這裡越來越以「求財」聞名。',
+    src:'出處：NOWnews 報導（五路財神）；uptogo（2010）；卡優新聞網（民國 100 年）。' + M_SRC_NOTE },
+  { name:'摸元寶', era:'現代・正殿',
+    text:'正殿前有一尊土地公銅像，大家相信摸不同地方有不同意思：摸元寶求財、摸鬍子求福氣、摸柺杖求升官。不過頭和背是不能摸的。',
+    learn:'拜拜的方式會隨時代加入新的互動，讓信徒更有參與感。',
+    src:'出處：《理財周刊》。' + M_SRC_NOTE },
+  { name:'大土地公像', era:'現代・南勢角山',
+    text:'山上的大土地公像淨高 72 台尺，加上基座總高 108 台尺，大約七層半樓高。完成年份有兩種說法：民國 80 年動工、84 年完成，或 1994 到 1996 年間建造。2024 年 4 月開始整修，2025 年 5 月拆掉鷹架重新亮相。',
+    learn:'就算是現代的事，不同資料的年份也可能對不上，一樣要查證。',
+    src:'出處：微笑台灣（民國 80～84 年）；uptogo（1994～1996、72／108 台尺）；三立新聞（2025 年整修）。' + M_SRC_NOTE },
+  { name:'聚寶盆換錢母', era:'現代・南山福德宮',
+    text:'烘爐地有名的習俗是「大錢換小錢」：投一個大銅板，換回一元硬幣當「錢母」。廟方提醒錢母不要花掉，放在皮夾或存進戶頭，錢才會越滾越多。',
+    learn:'錢母是現代求財文化的一部分，跟早期守護茶園的小祠很不一樣。',
+    src:'出處：《理財周刊》；鏡週刊；卡優新聞網。' + M_SRC_NOTE },
+  { name:'24 小時開放的夜景', era:'現代・山頂',
+    text:'南山福德宮 24 小時開放，晚上來拜拜、看夜景的人最多。從山上可以看到整個台北盆地，跨年時還看得到 101 的煙火。',
+    learn:'廟宇同時是信仰中心，也是大家約會、看夜景的地方。',
+    src:'出處：《理財周刊》；vocus 文章。' + M_SRC_NOTE },
+  { name:'二月初二頭牙', era:'現代・農曆二月初二',
+    text:'農曆二月初二是土地公生日，也叫「頭牙」，八月十五還有秋天的祭典。這一天烘爐地人潮、車潮爆滿，山路會實施交通管制。',
+    learn:'節日一到，交通、攤販、整座山的樣子都會跟著變。',
+    src:'出處：台中市文化局刊物（春祈秋報）；三立新聞（交通管制）。' + M_SRC_NOTE }
+];
+const MODERN_NPCS = [
+  { who:'捷運站務員', look:'fisher',
+    lines:['要去烘爐地喔？從這裡出站，往興南路的方向走。',
+           '這個站以前是中和火車站，那時候的火車只載煤炭和水泥，不載人喔。'] },
+  { who:'緬甸街阿姨', look:'granny',
+    lines:['上山前先來碗魚湯麵啦，吃飽才有力氣！',
+           '這條街很多店都是從緬甸來的華僑開的，大家都叫這裡緬甸街。'] },
+  { who:'爬山的阿伯', look:'farmer',
+    lines:['這條步道可以一路爬到南勢角山頂，是小百岳喔。',
+           '石階很陡，慢慢爬，累了就在涼亭坐一下。'] },
+  { who:'計程車司機', look:'merchant',
+    lines:['開國道三號經過中和，遠遠就看得到山上那尊大土地公。',
+           '晚上亮燈的時候更明顯，很多人拿它來認路。'] },
+  { who:'廟方志工', look:'granny',
+    lines:['這裡是財神殿，拜的是五路財神，中路就是趙公明趙元帥。',
+           '五路代表四面八方，做什麼行業的都可以來拜。'] },
+  { who:'土地公', look:'tudigong',
+    lines:['少年仔，來摸摸我手上的元寶，財運就來囉！',
+           '想要福氣就摸鬍子，想升官就摸柺杖。頭和背可不能摸喔！'] },
+  { who:'土地公', look:'tudigong',
+    lines:['抬頭看！山頂那尊大神像就是我啦，加上基座有一百零八台尺高。',
+           '前一陣子整修了一年，現在更有精神了！'] },
+  { who:'換錢母的阿伯', look:'boatman',
+    lines:['到了山頂記得去聚寶盆換錢母，用大錢換小錢喔。',
+           '換到的錢母放皮夾裡，千萬不要花掉！'] },
+  { who:'看夜景的情侶', look:'tea',
+    lines:['哇，整個台北的夜景都看得到，連 101 都看得到！',
+           '這裡二十四小時都開，晚上來拜拜、看夜景的人最多。'] },
+  { who:'土地公', look:'tudigong',
+    lines:['今天是農曆二月初二，是我的生日，人特別多！',
+           '山路交通管制，大家都用走的上來，擠是擠了點，但很熱鬧！'] }
+];
+const M_SCENES_WALK = [
+  { d:170,   side:-1, type:'mrtgate', text:'南勢角站' },
+  { d:5170,  side:-1, type:'gate', text:'登山步道' },
+  { d:10170, side:-1, type:'gate', text:'正殿' },
+  { d:WL+80, side:-1, type:'fort' }
+];
+const M_SCENES_MOTO = [
+  { d:170,   side:-1, type:'mrtgate', text:'南勢角站' },
+  { d:5170,  side:-1, type:'gate', text:'399巷' },
+  { d:PARK+100, side:1, type:'parking' },
+  { d:10170, side:-1, type:'gate', text:'正殿' },
+  { d:WL+80, side:-1, type:'fort' }
+];
+const M_SHARED_CPS = [
+  { d:7700,  off: 0.45, card:4, bld:'caishen' },
+  { d:9200,  off:-0.45, card:5, bld:'bronze', temple:true },
+  { d:11000, off: 0.45, card:7, bld:'coin' },
+  { d:12600, off:-0.45, card:6, bld:'mazu', sign:'正殿', temple:true },
+  { d:14300, off: 0.40, card:8, bld:'view' }
+];
+const M_SHARED_TOWNS = [
+  { d:7700,  side: 1, name:'財神殿', b:true },
+  { d:9200,  side:-1, name:'摸元寶', b:true },
+  { d:10170, side:-1, name:'正殿前', b:true },
+  { d:11000, side: 1, name:'聚寶盆', b:true },
+  { d:12600, side:-1, name:'正殿', b:true },
+  { d:14300, side: 1, name:'觀景台', b:true }
+];
+const ERAS = {
+  old: {
+    name:'古早香客篇', fog:true, night:false,
+    cards:OLD_CARDS, npcs:OLD_NPCS, stages:OLD_STAGES, finish:OLD_FINISH,
+    rivals:['阿財伯','罔市姨','金水仔'],
+    items:{ wind:{ icon:'🍵', name:'青草茶' }, raft:{ icon:'🪵', name:'柴枝' }, flag:{ icon:'🧧', name:'香火袋' }, gong:{ icon:'🧨', name:'鞭炮' } },
+    cargo:{ a:['incense','一束香'], b:['cake','一塊發粿'] },
+    routes:{
+      walk:{ cps:OLD_CPS, towns:OLD_TOWNS, scenes:OLD_SCENES, rapids:OLD_RAPIDS, drops:OLD_DROPS },
+      moto:{ cps:OLD_CPS, towns:OLD_TOWNS, scenes:OLD_SCENES, rapids:OLD_RAPIDS, drops:OLD_DROPS }
+    }
+  },
+  modern: {
+    name:'現代篇', fog:false, night:true,
+    cards:MODERN_CARDS, npcs:MODERN_NPCS,
+    stages:{
+      all:  { name:'全程', d0:0,     d1:15000, from:'南勢角站', to:'大神像' },
+      foot: { name:'山腳', d0:0,     d1:5000,  from:'南勢角站', to:'登山口' },
+      mid:  { name:'山腰', d0:5000,  d1:10000, from:'登山口',   to:'正殿' },
+      top:  { name:'山頂', d0:10000, d1:15000, from:'正殿',     to:'大神像' },
+      jan:  { name:'二月初二', d0:0, d1:15000, from:'南勢角站', to:'大神像', special:true }
+    },
+    finish:{
+      foot:'從捷運站出發，穿過緬甸街，就到了上山的路口。',
+      mid: '經過財神殿、摸了元寶，這是香客最多的一段路。',
+      top: '換了錢母、看了夜景，終於站在大土地公面前！',
+      all: '從捷運南勢角站一路爬到大土地公像，你走完了現代香客上烘爐地的路。',
+      jan: '二月初二土地公生日，人山人海，你還是擠上山了！'
+    },
+    rivals:['業務阿凱','房仲小美','上班族阿明'],
+    items:{ wind:{ icon:'🍧', name:'仙草冰' }, raft:{ icon:'🚧', name:'三角錐' }, flag:{ icon:'🧧', name:'平安符袋' }, gong:{ icon:'🧨', name:'鞭炮' } },
+    cargo:{ a:['fruit','一籃水果'], b:['mochi','一盒麻糬'] },
+    routes:{
+      walk:{
+        cps:[ { d:900, off:-0.45, card:0, bld:'mrt' },
+              { d:2000, off:0.45, card:9, bld:'mazu', sign:'壽', temple:true, only:'jan' },
+              { d:2600, off:0.45, card:1, bld:'shop', sign:'緬' },
+              { d:4200, off:-0.45, card:2, bld:'trail' } ].concat(M_SHARED_CPS),
+        towns:[ { d:170, side:-1, name:'捷運南勢角站', b:true }, { d:900, side:-1, name:'捷運出口', b:true },
+                { d:2600, side:1, name:'緬甸街', b:true }, { d:4200, side:-1, name:'步道口', b:true },
+                { d:5170, side:-1, name:'登山步道', b:true } ].concat(M_SHARED_TOWNS),
+        scenes:M_SCENES_WALK,
+        rapids:[[1200,1700],[3100,3800],[5200,5900],[6300,7000],[8200,8800],[10200,10800],[11600,12200],[13000,13800]],
+        drops:[2300, 4800, 9700, 12350]
+      },
+      moto:{
+        cps:[ { d:900, off:-0.45, card:0, bld:'mrt' },
+              { d:2600, off:0.45, card:1, bld:'shop', sign:'緬' },
+              { d:4200, off:0.45, card:3, bld:'hwy' } ].concat(M_SHARED_CPS),
+        towns:[ { d:170, side:-1, name:'捷運南勢角站', b:true }, { d:900, side:-1, name:'捷運出口', b:true },
+                { d:2600, side:1, name:'緬甸街', b:true }, { d:4200, side:1, name:'國道三號', b:true },
+                { d:5170, side:-1, name:'興南路399巷', b:true }, { d:PARK+100, side:1, name:'停車場', b:true } ].concat(M_SHARED_TOWNS),
+        scenes:M_SCENES_MOTO,
+        rapids:[[8200,8800],[10200,10800],[11600,12200],[13000,13800]],
+        drops:[4800, 9700, 12350]
+      }
+    }
+  }
+};
+function fill(a, src){ a.length = 0; src.forEach(x => a.push(x)); }
+let CARGO_KINDS = ERAS.old.cargo;
+function loadEra(){
+  if (era !== 'modern' && stageId === 'jan') stageId = 'all';
+  if (stageId === 'jan') veh = 'walk';
+  const E = ERAS[era], RT = E.routes[veh];
+  fill(CARDS, E.cards); fill(NPCS, E.npcs);
+  fill(CPS, RT.cps.filter(c => !c.only || c.only === stageId));
+  fill(TOWNS, RT.towns); fill(SCENES, RT.scenes); fill(RAPIDS, RT.rapids); fill(DROPS, RT.drops);
+  TIDE.d0 = E.fog ? 10000 : 1e9;
+  Object.keys(STAGES).forEach(k => delete STAGES[k]);
+  Object.keys(E.stages).forEach(k => STAGES[k] = Object.assign({ mins:'' }, E.stages[k]));
+  Object.keys(FINISH_TEXTS).forEach(k => delete FINISH_TEXTS[k]); Object.assign(FINISH_TEXTS, E.finish);
+  RIVALS_DEF.forEach((r, k) => r.name = E.rivals[k]);
+  Object.keys(E.items).forEach(k => Object.assign(ITEMS[k], E.items[k]));
+  CARGO_KINDS = E.cargo;
+  BENDS = CPS.map(c => ({ d:c.d, side:Math.sign(c.off), k:1 })).concat(SCENES.map(sc => ({ d:sc.d, side:sc.side, k:1 })));
+  AVOID = CPS.map(c => [c.d, 200]).concat(SCENES.map(sc => [sc.d - 60, 320]), DROPS.map(d => [d, 170]), [[5000, 260], [10000, 260]]);
+}
+function isRoad(d){ return era === 'modern' && veh === 'moto' && d < PARK; }
+function carD(c){ return PARK - ((T*c.v + c.ph) % PARK); }
+function carX(c, d){ return cx(d) + c.off*half(d); }
+
+let worldKey = '';
+function genWorld(){   // 依難度重新產生障礙物、平安符、道具箱、貨物（同一難度每次都一樣）
+  const key = diff + era + veh + (stageId === 'jan' ? 'j' : '');
+  if (worldKey === key) return;
+  worldKey = key;
+  const special = stageId === 'jan', modern = era === 'modern';
+  SANDS.length = 0; LOGS.length = 0; CHARMS.length = 0; BOXES.length = 0; CARGOS.length = 0; CARS.length = 0;
+for (let d = 520, i = 0; d < WL - 450; i++){
+  const seg = d < 5000 ? 0 : d < 10000 ? 1 : 2;
+  const prog = (d % 5000)/5000;
+  if (!AVOID.some(a => Math.abs(a[0] - d) < a[1])){
+    if (i % DF.charmEvery === 1){
+      CHARMS.push({ d, off:(rnd(i*17+5)*2-1)*0.5 });
+    } else if (rnd(i*11+4) < (special ? 0.62 : seg === 0 ? 0.15 : 0.28 + seg*0.06 + prog*0.1)){
+      const kind = special ? 'crowd' : !modern ? 'porter' : isRoad(d) ? 'dog' : 'hiker';
+      LOGS.push({ d, ph: rnd(i*3+9)*6.28, w: 0.7 + rnd(i*5+3)*0.8, hl: kind === 'dog' ? 15 + rnd(i*2+1)*4 : 26 + rnd(i*2+1)*8, kind });
+    } else {
+      const sk = isRoad(d) ? (rnd(i*29+6) < 0.6 ? 'cone' : 'bush') : (rnd(i*29+6) < 0.55 ? 'rock' : 'bush');
+      SANDS.push({ d, off:(rnd(i*7+1)*2-1)*0.6, r0: sk === 'cone' ? 11 + rnd(i*5+2)*4 : 14 + rnd(i*5+2)*9, rock: sk === 'rock', kind: sk });
+    }
+  }
+  d += (DF.gap - 70*prog - seg*8 + rnd(i*3)*110)*(special ? 0.72 : 1);
+}
+/* 道具木箱（約每 800）與貨物（約每 650），放在障礙物之間的空檔 */
+for (let d = 900, i = 0; d < WL - 400; d += 700 + rnd(i*5 + 1)*200, i++){
+  for (let k = 0; k < 6 && !clearSpot(d); k++) d += 40;
+  if (clearSpot(d)) BOXES.push({ d, off:(rnd(i*13+7)*2-1)*0.55 });
+}
+  if (era === 'modern' && veh === 'moto'){   // 下山的車子
+    const nCar = { easy:5, normal:8, hard:11 }[diff];
+    const cols = ['#e8e8e8','#2f6fa8','#c62f22','#3b3b3b','#d9a441','#5a8a5a'];
+    for (let k = 0; k < nCar; k++) CARS.push({ ph:(k/nCar)*PARK + rnd(k*31)*300, v:150 + rnd(k*17+3)*70, off:-0.5 + (rnd(k*7)-0.5)*0.15, col:cols[k % cols.length] });
+  }
+for (let d = 600, i = 0; d < WL - 400; d += 560 + rnd(i*7 + 2)*180, i++){
+  for (let k = 0; k < 6 && (!clearSpot(d) || BOXES.some(o => Math.abs(o.d - d) < 80)); k++) d += 40;
+  if (clearSpot(d) && !BOXES.some(o => Math.abs(o.d - d) < 80)) CARGOS.push({ d, off:(rnd(i*19+3)*2-1)*0.55, kind: rnd(i*23+1) < 0.5 ? CARGO_KINDS.a[0] : CARGO_KINDS.b[0] });
+}
+}
+function sandGeom(s){
+  const c = cx(s.d), h = half(s.d);
+  const x = c + s.off*h;
+  let r = s.r0;
+  r = Math.max(8, Math.min(r, h*(1+Math.abs(s.off)) - 2.8*R));  // 保證另一側留得下通道
+  return { x, r };
+}
+function logGeom(lg, T){
+  const c = cx(lg.d), h = half(lg.d);
+  const x = c + Math.sin(T*lg.w + lg.ph)*0.6*h;
+  const ang = 0.35*Math.sin(T*lg.w*0.7 + lg.ph);
+  return { x, ang };
+}
+function boxX(o){ return cx(o.d) + o.off*half(o.d); }
+function charmX(ch){ return cx(ch.d) + ch.off*half(ch.d) + Math.sin(T*1.5 + ch.d)*10; }
+function cpX(c){ return cx(c.d) + c.off*half(c.d); }
+function inStage(d){ return d >= ST.d0 && d <= ST.d1; }
+function stageCPs(){ return CPS.map((c, i) => i).filter(i => inStage(CPS[i].d)); }
+function segDist(px, py, ax, ay, bx, by){
+  const vx = bx-ax, vy = by-ay, wx = px-ax, wy = py-ay;
+  const tt = clamp((wx*vx + wy*vy)/(vx*vx + vy*vy), 0, 1);
+  const qx = ax + vx*tt, qy = ay + vy*tt;
+  return { dist: Math.hypot(px-qx, py-qy), qx, qy };
+}
+
+/* ========== 畫面縮放 ========== */
+const stage = document.getElementById('stage');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+/* 螢幕比較寬時自動切成橫式：整個世界轉 90 度，河道改成由左往右 */
+let LAND = false, SW = LW, SH = LH, lastVW = 0, lastVH = 0;
+function resize(){
+  const wasLand = LAND;
+  LAND = false;   // 固定直式版面（橫拿或寬螢幕時，直式畫面置中顯示）
+  SW = LAND ? LH : LW; SH = LAND ? LW : LH;
+  const vw = document.documentElement.clientWidth || innerWidth;
+  const vh = Math.min(innerHeight, document.documentElement.clientHeight || innerHeight);
+  lastVW = vw; lastVH = vh;
+  const s = Math.min(vw/SW, vh/SH);
+  stage.style.width = SW*s + 'px';
+  stage.style.height = SH*s + 'px';
+  stage.style.fontSize = (16*s) + 'px';
+  stage.classList.toggle('land', LAND);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(SW*s*dpr);
+  cv.height = Math.round(SH*s*dpr);
+  const pb = document.querySelectorAll('#pad button');
+  if (pb.length){ pb[0].textContent = LAND ? '▲' : '◀'; pb[1].textContent = LAND ? '▼' : '▶'; }
+  if (wasLand !== LAND){
+    try { releaseKeys(); if (state === 'rules') renderRule(); } catch(e){}  // 初次載入時變數還沒建立，略過
+  }
+}
+addEventListener('resize', resize);
+/* 手機瀏覽器剛開檔時螢幕尺寸常常還沒穩定，多監聽幾種事件，並定時檢查尺寸有沒有變 */
+addEventListener('orientationchange', () => setTimeout(resize, 300));
+addEventListener('load', resize);
+addEventListener('pageshow', resize);
+if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+setInterval(() => {
+  const vw = document.documentElement.clientWidth || innerWidth;
+  const vh = Math.min(innerHeight, document.documentElement.clientHeight || innerHeight);
+  if (Math.abs(vw - lastVW) > 2 || Math.abs(vh - lastVH) > 2) resize();
+}, 500);
+setTimeout(resize, 300); setTimeout(resize, 1000);
+resize();
+
+/* ========== 輸入 ========== */
+const keys = { left:false, right:false, up:false, down:false };
+const KMAP_P = { ArrowLeft:'left', ArrowRight:'right', ArrowUp:'up', ArrowDown:'down' };
+const KMAP_L = { ArrowUp:'left', ArrowDown:'right', ArrowRight:'up', ArrowLeft:'down' };  // 橫式：↑↓ 轉向、→ 划槳、← 減速
+const KMAP = new Proxy({}, { get: (_, k) => (LAND ? KMAP_L : KMAP_P)[k] });
+addEventListener('keydown', e => {
+  if (state === 'mint'){ if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); if (!e.repeat) mintThrow(); } return; }
+  if (e.target.tagName === 'INPUT'){ if (e.key === 'Enter') showRules(); return; }
+  if (state === 'talk'){
+    if ((e.key === 'Enter' || e.key === ' ') && !e.repeat){ e.preventDefault(); advanceTalk(); }
+    if (KMAP[e.key]) e.preventDefault();
+    return;
+  }
+  if (state === 'rules'){
+    if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flipTo(ruleIdx + 1); }
+    else if (e.key === 'ArrowLeft'){ e.preventDefault(); flipTo(ruleIdx - 1); }
+    return;
+  }
+  if ((e.key === ' ' || e.key === 'Shift' || e.key === 'z' || e.key === 'Z') && state === 'play'){ e.preventDefault(); if (!e.repeat) useItem(); return; }
+  if (KMAP[e.key]){ keys[KMAP[e.key]] = true; e.preventDefault(); }
+});
+addEventListener('keyup', e => { if (KMAP[e.key]){ keys[KMAP[e.key]] = false; e.preventDefault(); } });
+document.querySelectorAll('#pad button').forEach(btn => {
+  const k = btn.dataset.k;
+  const on  = e => { e.preventDefault(); keys[k] = true;  btn.classList.add('on'); };
+  const off = e => { e.preventDefault(); keys[k] = false; btn.classList.remove('on'); };
+  btn.addEventListener('pointerdown', on);
+  btn.addEventListener('pointerup', off);
+  btn.addEventListener('pointerleave', off);
+  btn.addEventListener('pointercancel', off);
+});
+resize();
+function releaseKeys(){
+  Object.keys(keys).forEach(k => keys[k] = false);
+  document.querySelectorAll('#pad button').forEach(x => x.classList.remove('on'));
+}
+
+/* ========== 排行榜 ========== */
+function refreshPadLabels(){
+  document.querySelector('#pad [data-k=up]').textContent = VEH.up;
+  document.querySelector('#pad [data-k=down]').textContent = VEH.down;
+  $('stamLbl').textContent = VEH.bar;
+}
+function applyDiff(){
+  DF = DIFFS[diff]; VEH = VEHS[veh];
+  LIVES = DF.lives; MAX_LIVES = DF.maxLives; INVULN = DF.invuln;
+  FLOW_RAPID = DF.steep; TIDE.on = DF.tideOn;
+  genWorld();
+}
+function rankKey(){ return RANK_PREFIX + (era === 'modern' ? 'm-' : '') + veh + '-' + mode + '-' + stageId + (diff === 'normal' ? '' : '-' + diff); }
+function rankLabel(){ return ERAS[era].name + '・' + VEHS[veh].name + '・' + MODES[mode] + '・' + ST.name + '・' + DF.name; }
+function loadRank(){ try { return JSON.parse(localStorage.getItem(rankKey()) || '[]'); } catch(e){ return []; } }
+function saveRank(list){ try { localStorage.setItem(rankKey(), JSON.stringify(list)); } catch(e){} }
+function renderRank(el, list, meTs, max){
+  el.innerHTML = '';
+  if (!list.length){ const p = document.createElement('div'); p.className = 'empty'; p.textContent = '還沒有紀錄，來當第一名！'; el.appendChild(p); return; }
+  const tb = document.createElement('table'); tb.className = 'rank';
+  const head = tb.insertRow();
+  ['名次','香客','分數','結果'].forEach((h,i) => { const th = document.createElement('th'); th.textContent = h; if (i===2) th.style.textAlign='right'; head.appendChild(th); });
+  let shown = list.slice(0, max);
+  const meIdx = list.findIndex(r => r.ts === meTs);
+  if (meIdx >= max) shown = shown.concat([list[meIdx]]);
+  shown.forEach(r => {
+    const tr = tb.insertRow();
+    if (r.ts === meTs) tr.className = 'me';
+    const rankNo = list.indexOf(r) + 1;
+    const medal = rankNo === 1 ? '🥇' : rankNo === 2 ? '🥈' : rankNo === 3 ? '🥉' : rankNo;
+    [medal, r.name, r.score, r.done ? ((r.place ? '第' + r.place + '名・' : '') + r.time + '秒') : '未登頂'].forEach((v,i) => {
+      const td = tr.insertCell(); td.textContent = v; if (i===2) td.className = 'n';
+    });
+  });
+  el.appendChild(tb);
+}
+
+
+const $ = id => document.getElementById(id);
+/* ========== 音樂與音效（Web Audio 即時合成，不需要音檔，離線可用） ========== */
+const Sound = (() => {
+  let ac = null, master, musicGain, sfxGain, noiseBuf, timer = null, step = 0, nextT = 0, musicOn = false, muted = false;
+  try { muted = localStorage.getItem('hld-mute') === '1'; } catch(e){}
+  const BPM = 100, STEP = 60/BPM/2;                     // 八分音符
+  const N = m => 440*Math.pow(2, (m-69)/12);
+  // 五聲音階旋律（G 宮調），0 = 休止
+  const MEL = [74,0,76,74,71,0,69,0, 67,0,69,71,74,0,0,0, 76,0,79,76,74,0,71,0, 69,0,71,69,67,0,0,0,
+               71,0,74,71,69,0,67,0, 64,0,67,69,71,0,0,0, 74,0,76,79,76,0,74,0, 71,0,69,71,67,0,0,0];
+  const BASS = [43,40,48,50, 40,36,43,38];
+  function init(){
+    try {
+      if (ac){ if (ac.state === 'suspended') ac.resume(); return; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = muted ? 0 : 0.8; master.connect(ac.destination);
+      musicGain = ac.createGain(); musicGain.gain.value = 0.32; musicGain.connect(master);
+      sfxGain = ac.createGain(); sfxGain.gain.value = 0.9; sfxGain.connect(master);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate*0.6, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i=0; i<d.length; i++) d[i] = Math.random()*2-1;
+    } catch(e){ ac = null; }
+  }
+  function tone(f, t, dur, type, vol, dest, slideTo){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest || sfxGain); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function noise(t, dur, vol, freq, q){
+    const s = ac.createBufferSource(); s.buffer = noiseBuf;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q || 1;
+    const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t); s.stop(t + dur + 0.05);
+  }
+  function schedule(){
+    if (!ac) return;
+    while (nextT < ac.currentTime + 0.3){
+      const i = step % MEL.length, bar = Math.floor(i/8);
+      if (MEL[i]){
+        tone(N(MEL[i]), nextT, STEP*1.9, 'triangle', 0.2, musicGain);       // 主旋律（像撥弦）
+        tone(N(MEL[i]+12), nextT, STEP*0.5, 'sine', 0.04, musicGain);
+      }
+      if (i % 4 === 0) tone(N(BASS[bar]), nextT, STEP*3.6, 'sine', 0.28, musicGain);   // 低音
+      if (i % 2 === 0) tone(i % 8 === 0 ? 900 : 1300, nextT, 0.05, 'sine', 0.05, musicGain);   // 木魚節拍
+      nextT += STEP; step++;
+    }
+  }
+  const FX = {
+    bank:  t => { tone(120, t, 0.25, 'sine', 0.5, null, 55); noise(t, 0.18, 0.35, 350, 0.8); },          // 擱淺：悶悶的咚
+    hit:   t => { noise(t, 0.4, 0.7, 900, 0.6); tone(180, t, 0.45, 'sawtooth', 0.22, null, 45); },      // 撞擊：碰撞聲
+    charm: t => { [79,83,86,91].forEach((m,k) => tone(N(m), t + k*0.07, 0.35, 'triangle', 0.25)); },   // 平安符：叮叮上行
+    card:  t => { tone(N(43), t, 1.4, 'sine', 0.4, null, N(41)); tone(N(55), t, 1.0, 'triangle', 0.15);   // 史料卡：鑼聲加閃亮
+                  [84,88,91,96].forEach((m,k) => tone(N(m), t + 0.15 + k*0.06, 0.4, 'sine', 0.15)); },
+    beep:  t => tone(880, t, 0.12, 'square', 0.12),
+    go:    t => { tone(1320, t, 0.4, 'square', 0.14); tone(1760, t, 0.4, 'sine', 0.08); },
+    tick:  t => tone(1000, t, 0.04, 'sine', 0.08),
+    finish:t => { [67,71,74,79].forEach((m,k) => tone(N(m), t + k*0.13, 0.5, 'triangle', 0.28));
+                  [67,71,74,79].forEach(m => tone(N(m), t + 0.6, 1.3, 'triangle', 0.12)); },
+    splash:t => { noise(t, 0.5, 0.6, 1800, 0.5); tone(300, t, 0.4, 'sine', 0.3, null, 90); },
+    horn:  t => { tone(N(45), t, 0.9, 'sawtooth', 0.12); tone(N(52), t, 0.9, 'triangle', 0.12); },
+    box:   t => { tone(N(72), t, 0.12, 'square', 0.1); tone(N(79), t + 0.08, 0.18, 'square', 0.1); },
+    wind:  t => { noise(t, 1.0, 0.35, 1200, 0.4); tone(400, t, 0.8, 'sine', 0.12, null, 900); },
+    thud:  t => { tone(160, t, 0.25, 'sine', 0.4, null, 70); noise(t, 0.15, 0.25, 500, 1); },
+    ding:  t => { tone(N(88), t, 0.5, 'sine', 0.25); tone(N(95), t + 0.05, 0.5, 'sine', 0.15); },
+    gong:  t => { tone(N(48), t, 1.6, 'sine', 0.5, null, N(46)); tone(N(60), t, 1.2, 'triangle', 0.2); noise(t, 0.3, 0.3, 2500, 1); },
+    victory:t => {                                       // 登頂：號角上行、大和弦、鑼、鞭炮
+      [67,72,76,79].forEach((m,k) => { tone(N(m), t + k*0.12, 0.22, 'square', 0.14); tone(N(m-12), t + k*0.12, 0.22, 'triangle', 0.16); });
+      [72,76,79,84].forEach(m => { tone(N(m), t + 0.52, 1.6, 'triangle', 0.16); tone(N(m), t + 0.52, 1.0, 'square', 0.04); });
+      tone(N(48), t + 0.52, 1.6, 'sine', 0.35);
+      tone(N(43), t + 0.5, 2.0, 'sine', 0.45, null, N(41)); noise(t + 0.5, 0.4, 0.3, 2500, 1);
+      for (let k = 0; k < 26; k++) noise(t + 1.0 + k*0.055 + Math.random()*0.03, 0.05, 0.5, 2200 + Math.random()*2500, 2);
+    },
+    over:  t => { [74,71,67,62].forEach((m,k) => tone(N(m), t + k*0.22, 0.45, 'sawtooth', 0.12)); }
+  };
+  return {
+    init,
+    play(name){ if (!ac || muted || !FX[name]) return; try { FX[name](ac.currentTime + 0.01); } catch(e){} },
+    startMusic(){ if (!ac || musicOn) return; musicOn = true; step = 0; nextT = ac.currentTime + 0.05; musicGain.gain.value = 0.32; timer = setInterval(schedule, 80); },
+    stopMusic(){ musicOn = false; clearInterval(timer); },
+    duck(on){ if (ac) musicGain.gain.setTargetAtTime(on ? 0.08 : 0.32, ac.currentTime, 0.15); },
+    toggle(){
+      muted = !muted;
+      try { localStorage.setItem('hld-mute', muted ? '1' : '0'); } catch(e){}
+      if (ac) master.gain.setTargetAtTime(muted ? 0 : 0.8, ac.currentTime, 0.05);
+      return muted;
+    },
+    get muted(){ return muted; }
+  };
+})();
+/* ========== 遊戲語音（瀏覽器內建語音合成，台灣華語，不需要網路） ========== */
+const Voice = (() => {
+  const synth = window.speechSynthesis;
+  const ok = !!(synth && window.SpeechSynthesisUtterance);
+  let on = true, voice = null, curPri = -1, unlocked = false, curU = null, lastStart = 0, pendT = null;
+  const keep = [];   // 留住 utterance，避免 iOS 把還沒講完的語音回收掉
+  try { on = localStorage.getItem('hld-voice') !== '0'; } catch(e){}
+  function pick(){
+    if (!ok) return;
+    const vs = synth.getVoices();
+    voice = vs.find(v => /zh[-_]TW/i.test(v.lang)) ||
+            vs.find(v => /Mei-?Jia|Taiwan|臺灣|台灣/i.test(v.name)) ||
+            vs.find(v => /^zh/i.test(v.lang)) || null;
+  }
+  if (ok){ pick(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = pick; }
+  // 依角色調整聲音：老人低沉慢一點，阿婆高一點
+  const LOOKS = { boatman:{ pitch:0.75, rate:0.92 }, granny:{ pitch:1.3, rate:0.95 }, merchant:{ pitch:0.95, rate:1.0 },
+                  tea:{ pitch:1.05, rate:1.0 }, fisher:{ pitch:0.85, rate:0.97 }, tudigong:{ pitch:0.65, rate:0.86 },
+                  miner:{ pitch:0.85, rate:1.0 }, farmer:{ pitch:0.8, rate:0.95 } };
+  function say(text, opt){
+    opt = opt || {};
+    if (!ok || !on || !text) return;
+    const pri = opt.pri == null ? 1 : opt.pri;
+    const busy = synth.speaking || synth.pending || !!pendT;
+    // 不打斷更重要的語音（例如說書人）；但 iOS 有時不會送出結束事件，超過 8 秒就當作講完了
+    if (busy && pri < curPri && performance.now() - lastStart < 8000) return;
+    const clean = text.replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[（(][^）)]*[）)]/g, '').trim();
+    if (!clean) return;
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'zh-TW';
+    if (voice) u.voice = voice;
+    u.rate = clamp(opt.rate || 1.05, 0.8, 1.2); u.pitch = clamp(opt.pitch || 1, 0.8, 1.3); u.volume = 1;   // 手機上音高太極端容易沒聲音
+    curPri = pri; curU = u;
+    const done = () => { if (curU === u){ curPri = -1; curU = null; } };
+    u.onend = () => { done(); if (opt.onend) opt.onend(); };
+    u.onerror = done;
+    keep.push(u); if (keep.length > 8) keep.shift();
+    const go = () => { pendT = null; try { synth.resume(); } catch(e){} lastStart = performance.now(); synth.speak(u); };
+    clearTimeout(pendT); pendT = null;
+    if (synth.speaking || synth.pending){ synth.cancel(); pendT = setTimeout(go, 120); }   // iOS：cancel 後馬上 speak 會被吃掉
+    else go();
+  }
+  return {
+    ok,
+    get on(){ return on; },
+    unlock(){   // iPhone 要在點擊時先講一次才會出聲
+      if (!ok) return;
+      try { synth.resume(); } catch(e){}
+      if (unlocked) return; unlocked = true;
+      try { pick(); const u = new SpeechSynthesisUtterance('。'); u.lang = 'zh-TW'; u.volume = 0.01; keep.push(u); synth.speak(u); } catch(e){}
+    },
+    say,
+    npc(text, look){ const v = LOOKS[look] || {}; say(text, { pri:2, pitch:v.pitch, rate:v.rate }); },
+    stop(){ if (ok){ clearTimeout(pendT); pendT = null; synth.cancel(); curPri = -1; curU = null; } },
+    toggle(){ on = !on; try { localStorage.setItem('hld-voice', on ? '1' : '0'); } catch(e){} if (!on) this.stop(); return on; }
+  };
+})();
+function refreshVoice(){
+  const el = $('voiceStart');
+  if (!Voice.ok){ el.textContent = '🗣 此裝置不支援語音'; el.disabled = true; return; }
+  el.textContent = Voice.on ? '🗣 語音：開' : '🤐 語音：關';
+}
+['pointerdown', 'touchend'].forEach(ev => addEventListener(ev, () => { Sound.init(); Voice.unlock(); }, { passive:true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ Sound.init(); try { speechSynthesis.resume(); } catch(e){} } });
+$('voiceStart').onclick = () => { Voice.unlock(); Voice.toggle(); refreshVoice(); if (Voice.on) Voice.say('語音開啟'); };
+function refreshMute(){ $('muteBtn').textContent = Sound.muted ? '🔇' : '🔊'; $('muteStart').textContent = Sound.muted ? '🔇 音效：關' : '🔊 音效：開'; }
+$('muteBtn').onclick = e => { e.stopPropagation(); Sound.init(); Sound.toggle(); refreshMute(); };
+$('muteStart').onclick = () => { Sound.init(); Sound.toggle(); refreshMute(); };
+
+/* ========== 規則小卡 ========== */
+const SVG = {
+  box:'<svg viewBox="0 0 120 80"><rect x="8" y="18" width="44" height="44" rx="4" fill="#9a6a3a" stroke="#5a3519" stroke-width="3"/><text x="30" y="50" font-size="28" font-weight="900" text-anchor="middle" fill="#ffd770" stroke="#5a2a08" stroke-width="1.5">?</text><rect x="66" y="26" width="12" height="38" rx="2" fill="#c62f22"/><rect x="82" y="26" width="12" height="38" rx="2" fill="#c62f22"/><g stroke="#8b3a1a" stroke-width="2"><line x1="72" y1="26" x2="72" y2="12"/><line x1="88" y1="26" x2="88" y2="10"/></g><ellipse cx="104" cy="54" rx="12" ry="9" fill="#f2a0a8"/></svg>',
+  flow:'<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="8" fill="#7f9f5a"/><path d="M0 90 L120 20 L120 90Z" fill="#d8c49a"/><g stroke="#8b6a3a" stroke-width="3"><line x1="40" y1="67" x2="40" y2="90"/><line x1="60" y1="55" x2="60" y2="90"/><line x1="80" y1="44" x2="80" y2="90"/><line x1="100" y1="32" x2="100" y2="90"/></g><text x="30" y="40" font-size="26" fill="#fff">⇣</text></svg>',
+  boat:'<svg viewBox="0 0 60 80"><ellipse cx="30" cy="48" rx="20" ry="13" fill="#c4572f"/><circle cx="30" cy="44" r="17" fill="#d9b26a" stroke="#8b6a3a" stroke-width="2"/><circle cx="30" cy="44" r="6" fill="none" stroke="#8b6a3a" stroke-width="2"/><ellipse cx="20" cy="70" rx="5" ry="7" fill="#3b2412"/><ellipse cx="40" cy="20" rx="5" ry="7" fill="#3b2412"/></svg>',
+  card:'<svg viewBox="0 0 70 90"><circle cx="35" cy="45" r="34" fill="#ffd770" opacity=".35"/><rect x="15" y="12" width="40" height="56" rx="5" fill="#fbf1d3" stroke="#8b5a2b" stroke-width="3"/><g stroke="#c9a66b" stroke-width="3"><line x1="22" y1="24" x2="48" y2="24"/><line x1="22" y1="33" x2="48" y2="33"/><line x1="22" y1="42" x2="40" y2="42"/></g><rect x="38" y="50" width="11" height="11" fill="#c62f22"/></svg>',
+  sand:'<svg viewBox="0 0 80 90"><ellipse cx="38" cy="50" rx="28" ry="24" fill="#7d7a72"/><ellipse cx="30" cy="42" rx="13" ry="9" fill="#a19d93"/></svg>',
+  log:'<svg viewBox="0 0 100 50"><line x1="8" y1="25" x2="92" y2="25" stroke="#6b4a2b" stroke-width="4"/><circle cx="12" cy="25" r="10" fill="#b8955a" stroke="#6b4a2b" stroke-width="2"/><circle cx="88" cy="25" r="10" fill="#b8955a" stroke="#6b4a2b" stroke-width="2"/><ellipse cx="50" cy="28" rx="12" ry="8" fill="#4f6a8a"/><circle cx="50" cy="24" r="9" fill="#d9b26a" stroke="#8b6a3a" stroke-width="1.5"/></svg>',
+  silt:'<svg viewBox="0 0 120 90"><rect x="10" y="30" width="90" height="30" rx="8" fill="#fff" stroke="#8b5a2b" stroke-width="4"/><rect x="14" y="34" width="40" height="22" rx="5" fill="#e0a03a"/><rect x="102" y="38" width="8" height="14" rx="2" fill="#8b5a2b"/><text x="60" y="82" font-size="16" text-anchor="middle" fill="#7a3b12">💦</text></svg>',
+  charm:'<svg viewBox="0 0 60 80"><circle cx="30" cy="44" r="28" fill="#ff5a3c" opacity=".25"/><line x1="30" y1="10" x2="30" y2="22" stroke="#ffd770" stroke-width="3"/><rect x="14" y="22" width="32" height="42" rx="6" fill="#c62f22" stroke="#ffd770" stroke-width="3"/><text x="30" y="51" font-size="20" font-weight="900" text-anchor="middle" fill="#ffd770">符</text></svg>',
+  night:'<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="8" fill="#141c38"/><circle cx="90" cy="24" r="12" fill="#fff3c0"/><circle cx="96" cy="20" r="11" fill="#141c38"/><g fill="#ffd770"><circle cx="20" cy="70" r="2"/><circle cx="32" cy="74" r="2"/><circle cx="46" cy="68" r="2"/><circle cx="60" cy="76" r="2"/><circle cx="74" cy="70" r="2"/><circle cx="88" cy="74" r="2"/></g><path d="M60 72 L58 30 L62 30Z" fill="#7a8aa8"/></svg>',
+  car:'<svg viewBox="0 0 60 90"><rect x="12" y="10" width="36" height="70" rx="9" fill="#2f6fa8"/><rect x="17" y="56" width="26" height="14" rx="4" fill="#2b3a4a"/><rect x="17" y="20" width="26" height="10" rx="4" fill="#2b3a4a"/><circle cx="18" cy="78" r="4" fill="#fff6c0"/><circle cx="42" cy="78" r="4" fill="#fff6c0"/></svg>',
+  coin:'<svg viewBox="0 0 100 80"><ellipse cx="50" cy="52" rx="40" ry="18" fill="#d9a441" stroke="#8b5a1a" stroke-width="3"/><ellipse cx="50" cy="46" rx="34" ry="10" fill="#7a4a10"/><g fill="#ffcf40" stroke="#a8741a" stroke-width="1.5"><circle cx="40" cy="44" r="6"/><circle cx="56" cy="46" r="6"/><circle cx="50" cy="18" r="8"/></g><text x="50" y="22" font-size="9" font-weight="900" text-anchor="middle" fill="#7a4a10">1</text></svg>',
+  temple:'<svg viewBox="0 0 80 80"><path d="M6 34 L40 12 L74 34Z" fill="#b5482a"/><rect x="14" y="34" width="52" height="34" fill="#f1d9a8" stroke="#8b5a2b" stroke-width="2"/><rect x="33" y="46" width="14" height="22" fill="#8b5a2b"/><text x="40" y="30" font-size="10" text-anchor="middle" fill="#ffd770">土地公</text></svg>'
+};
+function npcSvg(look){
+  if (look === 'tudigong'){
+    return '<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#e8d3a5"/><path d="M14 80 Q16 50 40 48 Q64 50 66 80Z" fill="#f0c42c"/><path d="M32 52 Q38 64 36 80" stroke="#3f8a4a" stroke-width="5" fill="none"/><path d="M32 52 Q38 64 36 80" stroke="#c62f22" stroke-width="1.5" fill="none"/>' +
+      '<circle cx="40" cy="34" r="14" fill="#f2c79a"/><circle cx="35" cy="32" r="1.6" fill="#2b2118"/><circle cx="45" cy="32" r="1.6" fill="#2b2118"/>' +
+      '<path d="M28 38 Q40 66 52 38 Q46 44 40 43 Q34 44 28 38Z" fill="#fff" stroke="#ddd" stroke-width="1"/><path d="M31 27 Q35 25 38 27 M42 27 Q45 25 49 27" stroke="#fff" stroke-width="2.5" fill="none"/>' +
+      '<path d="M25 25 Q40 6 55 25Z" fill="#e8b830"/><rect x="24" y="21" width="32" height="5" rx="2" fill="#c99a20"/><circle cx="40" cy="16" r="3" fill="#d9302a"/></svg>';
+  }
+  const pal = { boatman:['#5b6b7a','#d9b26a'], granny:['#8a4a6a','#cfc6b8'], merchant:['#7a3b12','#2b2118'], tea:['#4f7a3e','#2b2118'], fisher:['#3d6f8f','#d9b26a'],
+                miner:['#4a4a4a','#6a6a6a'], farmer:['#6a8a3e','#d9b26a'] }[look] || ['#7a4a2a','#2b2118'];
+  const hat = look === 'miner' ? '<path d="M24 28 Q40 10 56 28Z" fill="' + pal[1] + '"/><circle cx="40" cy="20" r="3.5" fill="#ffe9a0"/>'
+    : (look === 'boatman' || look === 'fisher' || look === 'farmer')
+    ? '<path d="M18 30 L40 14 L62 30Z" fill="' + pal[1] + '" stroke="#8b6a3a" stroke-width="1.5"/>'
+    : look === 'granny' ? '<path d="M24 26 Q40 10 56 26 Q52 20 40 20 Q28 20 24 26Z" fill="' + pal[1] + '"/><circle cx="40" cy="17" r="6" fill="' + pal[1] + '"/>'
+    : '<path d="M27 26 Q40 12 53 26Z" fill="' + pal[1] + '"/><circle cx="40" cy="15" r="2.5" fill="#c62f22"/>';
+  return '<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#e8d3a5"/><path d="M16 80 Q18 52 40 50 Q62 52 64 80Z" fill="' + pal[0] + '"/>' +
+    '<circle cx="40" cy="36" r="14" fill="#f2c79a"/><circle cx="35" cy="36" r="1.6" fill="#2b2118"/><circle cx="45" cy="36" r="1.6" fill="#2b2118"/>' +
+    '<path d="M35 42 Q40 45 45 42" stroke="#8b4a2a" stroke-width="1.5" fill="none"/>' + hat + '</svg>';
+}
+function boatSvg(sail){
+  return '<svg viewBox="0 0 60 80"><ellipse cx="30" cy="48" rx="20" ry="13" fill="' + sail + '"/><circle cx="30" cy="44" r="16" fill="#d9b26a" stroke="#8b6a3a" stroke-width="2"/><circle cx="30" cy="44" r="6" fill="none" stroke="#8b6a3a" stroke-width="2"/></svg>';
+}
+const RULES = [
+  { tag:'故事', ill:SVG.temple, title:'早期的烘爐地',
+    html:'<p>戰後初期，南勢角山上的土地公廟還是一間小廟。香客多半從山腳一步一步爬上去，後來也有人騎機車上山。</p><p>帶著香和供品，上山拜土地公吧！</p>' },
+  { tag:'任務', ill:SVG.boat + SVG.card, title:'帶著供品登頂',
+    html:'<p>全程從南勢角爬到山頂，也可以只挑山腳、山腰或山頂一段玩。</p><p>沿路有<b>史料卡</b>發光漂浮，走過去就能拿到。</p>' },
+  { tag:'地形', ill:SVG.flow, title:'上坡、陡坡和山霧',
+    html:'<p>上坡會一直把你往山下拉，<b>陡坡石階</b>更吃力。</p><p>山頂段會<b>起霧</b>，起霧時前面看不清楚，要放慢一點。</p>' },
+  { tag:'對手', race:true, ill:boatSvg('#2f6fa8') + boatSvg('#3f8a4a') + boatSvg('#d9a441'), title:'跟香客比腳力',
+    html:'<p>阿財伯、罔市姨、金水仔也要趕上山拜拜！撞到他們不會扣命，但會被推開。</p><p>名次越前面加分越多：第 1 名 +1000、第 2 名 +500、第 3 名 +200。</p>' },
+  { tag:'小心', ill:SVG.sand + SVG.log, title:'石頭、樹叢和下山的挑夫',
+    html:'<p>撞到<b>石頭</b>、<b>樹叢</b>或左右走動的<b>挑夫</b>會扣 1 條命。你一開始有 <b>{LIVES} 條命</b>，用完就得下山。</p><p>撞到路邊不扣命，但會減速。</p>' },
+  { tag:'注意', ill:SVG.silt, title:'體力（騎機車是引擎）',
+    html:'<p>按住<b>快走／油門</b>會消耗右上角的體力條，陡坡消耗更快。體力用完會停下來休息一下。</p><p>放開或放慢時會慢慢回復；經過<b>涼亭</b>體力直接回滿。</p>' },
+  { tag:'遇見', ill:npcSvg('tudigong'), title:'說書人和土地公',
+    html:'<p>每拿到一張史料卡，就會有人出來講古，有時候是土地公本人！這時候<b>時間暫停</b>。</p><p>聽完按「繼續」或點對話框就能再出發。</p>' },
+  { tag:'道具', ill:SVG.box, title:'道具和供品',
+    html:'<p>撿到<b>「?」竹箱</b>會得到道具，最多存 2 個，按畫面中間的<b>道具鈕</b>（或空白鍵）使用：🍵青草茶回滿體力、🪵柴枝擋後面的人、🧧香火袋擋一次撞擊、🧨鞭炮嚇慢前面的人。</p><p>沿路的<b>香</b>和<b>發粿</b>可以帶上山，到山頂每份 +300 分，但會變重變慢；被撞會掉一份。</p>' },
+  { tag:'補命', ill:SVG.charm + SVG.temple, title:'平安符和土地公保庇',
+    html:'<p>撿到路上的紅色<b>平安符</b> +1 命。</p><p>拿到<b>石頭祠</b>、<b>福德宮</b>這兩張土地公廟的史料卡，也 +1 命。最多 {MAX} 條命。</p>' },
+  { tag:'操作', ill:'<div class="keys"><div><span>↑</span></div><div><span>←</span><span>↓</span><span>→</span></div></div>', title:'怎麼上山',
+    html:'<p>← → 轉向、↑ 快走（機車是油門）、↓ 放慢。</p><p>手機平板用畫面下方的按鈕。準備好就出發吧！</p>' }
+];
+let ruleIdx = 0, ruleBusy = false;
+const RULES_M = [
+  { tag:'故事', ill:SVG.night, title:'現代的烘爐地',
+    html:'<p>現在的烘爐地 24 小時開放，晚上來拜拜、看夜景的人最多。</p><p>從捷運南勢角站出發，上山拜大土地公吧！</p>' },
+  { tag:'路線', ill:SVG.boat + SVG.car, title:'兩條路上山',
+    html:'<p><b>步行</b>走登山步道，石階很多。<b>騎機車</b>走 399 巷的車道，要閃下山的車子和野狗。</p><p>兩條路在財神殿前會合，機車停在<b>停車場</b>，之後都要用走的。</p>' },
+  { tag:'夜晚', ill:SVG.night, title:'天越來越黑',
+    html:'<p>越往上爬天越黑，只看得到<b>路燈</b>和自己身邊。</p><p>暗處的石頭、三角錐要小心看。</p>' },
+  { tag:'特別關', jan:true, ill:SVG.temple, title:'二月初二土地公生日',
+    html:'<p>今天山路<b>交通管制</b>，機車不能上山，大家都用走的。</p><p>整條路都是人潮，要找空檔鑽過去！</p>' },
+  { tag:'對手', race:true, ill:boatSvg('#2f6fa8') + boatSvg('#3f8a4a') + boatSvg('#d9a441'), title:'跟其他香客比賽',
+    html:'<p>業務阿凱、房仲小美、上班族阿明也要趕上山求財！撞到他們不會扣命，但會被推開。</p><p>名次越前面加分越多：第 1 名 +1000、第 2 名 +500、第 3 名 +200。</p>' },
+  { tag:'小心', ill:SVG.sand + SVG.log, title:'路上的障礙',
+    html:'<p>撞到<b>石頭、樹叢、三角錐、下山的車子、野狗</b>或<b>人潮</b>會扣 1 條命。你一開始有 <b>{LIVES} 條命</b>。</p><p>撞到路邊不扣命，但會減速。</p>' },
+  { tag:'注意', ill:SVG.silt, title:'體力（騎機車是引擎）',
+    html:'<p>按住<b>快走／油門</b>會消耗體力，陡坡和石階消耗更快，用完要停下來休息。</p><p>放開或放慢會慢慢回復，經過<b>涼亭</b>直接回滿。</p>' },
+  { tag:'遇見', ill:npcSvg('tudigong'), title:'說書人和土地公',
+    html:'<p>每拿到一張史料卡，就會有人出來講古，有時候是土地公本人！這時候<b>時間暫停</b>。</p>' },
+  { tag:'道具', ill:SVG.box, title:'道具和供品',
+    html:'<p>撿到<b>「?」箱子</b>會得到道具：🍧仙草冰回滿體力、🚧三角錐擋後面的人、🧧平安符袋擋一次撞擊、🧨鞭炮嚇慢前面的人。</p><p>沿路的<b>水果</b>和<b>麻糬</b>可以帶上山，每份 +300 分，但會變重。</p>' },
+  { tag:'補命', ill:SVG.charm + SVG.temple, title:'平安符和土地公保庇',
+    html:'<p>撿到紅色<b>平安符</b> +1 命。拿到<b>摸元寶</b>、<b>正殿</b>這兩張土地公的史料卡也 +1 命，最多 {MAX} 條命。</p>' },
+  { tag:'錢母', ill:SVG.coin, title:'終點換錢母',
+    html:'<p>到了大土地公面前，可以去<b>聚寶盆換錢母</b>。</p><p>銅板會左右跑，對準聚寶盆按「投！」，換到越多分數越高。</p>' },
+  { tag:'操作', ill:'<div class="keys"><div><span>↑</span></div><div><span>←</span><span>↓</span><span>→</span></div></div>', title:'怎麼上山',
+    html:'<p>← → 轉向、↑ 快走（機車是油門）、↓ 放慢。</p><p>手機平板用畫面下方的按鈕。準備好就出發吧！</p>' }
+];
+function activeRules(){ return (era === 'modern' ? RULES_M : RULES).filter(r => (!r.race || mode === 'race') && (!r.jan || stageId === 'jan')); }
+function renderRule(){
+  const RL = activeRules(), r = RL[ruleIdx];
+  const html = ((LAND && r.landHtml) ? r.landHtml : r.html).replace('{LIVES}', LIVES).replace('{MAX}', MAX_LIVES);
+  $('rcard').innerHTML = '<span class="pg">' + (ruleIdx+1) + ' / ' + RL.length + '</span>' +
+    '<div class="ill">' + r.ill + '</div><div class="txt"><span class="tag">' + r.tag + '</span><h3>' + r.title + '</h3>' + html +
+    '<div class="hint">點卡片或按「下一張」翻頁</div></div>';
+  $('dots').innerHTML = RL.map((_, i) => '<i class="' + (i === ruleIdx ? 'on' : '') + '"></i>').join('');
+  $('prevBtn').style.visibility = ruleIdx === 0 ? 'hidden' : 'visible';
+  $('nextBtn').textContent = ruleIdx === RL.length-1 ? '我準備好了！' : '下一張';
+}
+function flipTo(n){
+  if (ruleBusy || n < 0) return;
+  if (n >= activeRules().length){ startCountdown(); return; }
+  ruleBusy = true;
+  const c = $('rcard');
+  c.classList.add('out');
+  setTimeout(() => {
+    ruleIdx = n; renderRule();
+    c.classList.remove('out'); c.classList.add('inpre');
+    void c.offsetWidth;
+    c.classList.remove('inpre');
+    setTimeout(() => { ruleBusy = false; }, 200);
+  }, 200);
+}
+function applySelection(){
+  loadEra();
+  if (!STAGES[stageId]) stageId = 'all';
+  ST = STAGES[stageId];
+  applyDiff();
+  document.querySelectorAll('#diffChips .chip').forEach(c => c.classList.toggle('on', c.dataset.diff === diff));
+  document.querySelectorAll('#modeChips .chip').forEach(c => c.classList.toggle('on', c.dataset.mode === mode));
+  document.querySelectorAll('#stageChips .chip').forEach(c => c.classList.toggle('on', c.dataset.stage === stageId));
+  document.querySelectorAll('#vehChips .chip').forEach(c => { c.classList.toggle('on', c.dataset.veh === veh); c.classList.toggle('dis', stageId === 'jan' && c.dataset.veh === 'moto'); });
+  document.querySelectorAll('#eraChips .chip').forEach(c => c.classList.toggle('on', c.dataset.era === era));
+  $('janChip').style.display = era === 'modern' ? '' : 'none';
+  const secs = Math.round((ST.d1 - ST.d0)/(veh === 'moto' ? 200 : 100)/5)*5;
+  $('stageDesc').textContent = ST.from + ' → ' + ST.to + '・約 ' + (secs >= 90 ? (secs/60).toFixed(1).replace('.0', '') + ' 分鐘' : secs + ' 秒') + (mode === 'race' ? '・跟 3 位香客比賽' : '・自己計時') + '・' + DF.lives + ' 條命' + (stageId === 'jan' ? '・交通管制，只能步行' : '');
+  $('subTitle').textContent = ERAS[era].name + '・' + (stageId === 'jan' ? '二月初二・' : '') + ST.from + ' → ' + ST.to;
+  refreshPadLabels();
+  $('rankStartTitle').textContent = '排行榜・' + rankLabel();
+  renderRank($('rankStart'), loadRank(), null, 5);
+  try { localStorage.setItem('hld-sel', JSON.stringify({ mode, stageId, diff, veh, era })); } catch(e){}
+  if (state === 'start'){ reset(); cam = ST.d0 + 80; }
+}
+document.querySelectorAll('#diffChips .chip').forEach(c => c.onclick = () => { diff = c.dataset.diff; applySelection(); });
+document.querySelectorAll('#modeChips .chip').forEach(c => c.onclick = () => { mode = c.dataset.mode; applySelection(); });
+document.querySelectorAll('#stageChips .chip').forEach(c => c.onclick = () => { stageId = c.dataset.stage; applySelection(); });
+document.querySelectorAll('#vehChips .chip').forEach(c => c.onclick = () => { veh = c.dataset.veh; applySelection(); });
+document.querySelectorAll('#eraChips .chip').forEach(c => c.onclick = () => { era = c.dataset.era; applySelection(); });
+function showRules(){
+  Sound.init(); Voice.unlock();
+  try { localStorage.setItem(NAME_KEY, $('nameIn').value.trim()); } catch(e){}
+  $('nameIn').blur();
+  state = 'rules'; ruleIdx = 0; renderRule();
+  $('startP').classList.remove('on');
+  $('rulesP').classList.add('on');
+}
+$('nextBtn').onclick = () => flipTo(ruleIdx + 1);
+$('prevBtn').onclick = () => flipTo(ruleIdx - 1);
+let swiped = false;
+$('rcard').onclick = () => { if (swiped){ swiped = false; return; } flipTo(ruleIdx + 1); };
+$('skipBtn').onclick = startCountdown;
+let swipeX = null;
+$('rcard').addEventListener('pointerdown', e => { swipeX = e.clientX; });
+$('rcard').addEventListener('pointerup', e => {
+  if (swipeX === null) return;
+  const dx = e.clientX - swipeX; swipeX = null;
+  if (Math.abs(dx) > 40){ swiped = true; flipTo(ruleIdx + (dx < 0 ? 1 : -1)); }
+});
+
+/* ========== 電腦控制的對手香客 ========== */
+const RIVALS_DEF = [
+  { name:'阿財伯', sail:'#2f6fa8', lane:-0.6, d0:80 },
+  { name:'罔市姨', sail:'#3f8a4a', lane: 0.6, d0:80 },
+  { name:'金水仔', sail:'#d9a441', lane: 0.3, d0:-40 }
+];
+const PLACE_BONUS = [1000, 500, 200, 0];   // 第 1～4 名加分
+let rivals = [], lastPlace = 1, placeCD = 0;
+function resetRivals(){
+  if (mode === 'solo'){ rivals = []; lastPlace = 1; placeCD = 0; return; }
+  rivals = RIVALS_DEF.map((r, k) => ({ name:r.name, sail:r.sail, lane:r.lane, k, base:VEH.rivalBase[k],
+    x: cx(ST.d0 + r.d0) + r.lane*half(ST.d0 + r.d0), d:ST.d0 + r.d0, a:0, v:0, cd:0, done:false, ft:0, laneT:r.lane, laneTimer:1 + Math.random()*2 }));
+  lastPlace = 1; placeCD = 0;
+}
+function playerPlace(){ return 1 + rivals.filter(r => r.done || r.d > b.d).length; }
+function raceOrder(playerDone){
+  const list = rivals.map(r => ({ name:r.name, sail:r.sail, d:r.d, done:r.done, ft:r.ft, me:false }))
+    .concat([{ name:playerName(), sail:'#c4572f', d:b.d, done:!!playerDone, ft:playerDone ? t : 0, me:true }]);
+  list.sort((p, q) => (q.done - p.done) || (p.done ? p.ft - q.ft : q.d - p.d));
+  return list;
+}
+function boardRow(e, i, showPct){
+  const row = document.createElement('div'); row.className = 'row' + (e.me ? ' me' : '');
+  const pos = document.createElement('span'); pos.className = 'pos'; pos.textContent = i + 1;
+  const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = e.sail;
+  const nm = document.createElement('span'); nm.className = 'nm2'; nm.textContent = e.me ? '你・' + e.name : e.name;
+  const tm = document.createElement('span'); tm.className = 'tm2';
+  tm.textContent = e.done ? ('🏁 ' + e.ft.toFixed(1) + '秒') : (showPct ? ('未完賽 ' + Math.min(99, Math.floor(clamp((e.d - ST.d0)/(ST.d1 - ST.d0), 0, 1)*100)) + '%') : '');
+  row.append(pos, sw, nm, tm);
+  return row;
+}
+let boardT = 0;
+function renderBoard(dt){
+  boardT -= dt; if (boardT > 0) return; boardT = 0.15;
+  const el = $('board'); el.innerHTML = '';
+  const ttl = document.createElement('div'); ttl.className = 'ttl'; ttl.textContent = '即時名次';
+  el.appendChild(ttl);
+  raceOrder().forEach((e, i) => el.appendChild(boardRow(e, i, false)));
+}
+function updateRivals(dt){
+  for (const r of rivals){
+    if (r.done) continue;
+    r.cd -= dt; r.laneTimer -= dt;
+    if (r.laneTimer <= 0){ r.laneTimer = 2 + Math.random()*3; r.laneT = clamp(r.lane + (Math.random()-0.5)*0.6, -0.65, 0.65); }
+    // 決定要往哪裡開：沿著自己的航道，看到前方障礙就閃
+    const look = r.d + 160;
+    let tx = cx(look) + r.laneT*half(look)*0.8;
+    for (const s of SANDS){
+      const dd = s.d - r.d; if (dd < 10 || dd > 260) continue;
+      const g = sandGeom(s);
+      if (Math.abs(tx - g.x) < g.r + R + 16){
+        const cc = cx(s.d), hh = half(s.d);
+        const lg = (g.x - g.r) - (cc - hh), rg = (cc + hh) - (g.x + g.r);
+        tx = lg > rg ? ((cc - hh) + (g.x - g.r))/2 : ((g.x + g.r) + (cc + hh))/2;
+      }
+    }
+    for (const lg of LOGS){
+      const dd = lg.d - r.d; if (dd < 10 || dd > 220) continue;
+      const g = logGeom(lg, T), cc = cx(lg.d), hh = half(lg.d);
+      if (Math.abs(tx - g.x) < lg.hl + R + 14){
+        tx = g.x > cc ? Math.max(cc - hh + R + 6, g.x - lg.hl - R - 20) : Math.min(cc + hh - R - 6, g.x + lg.hl + R + 20);
+      }
+    }
+    for (const c of CARS){   // 閃下山的車
+      const cd = carD(c), dd = cd - r.d; if (dd < -20 || dd > 240) continue;
+      if (Math.abs(tx - carX(c, cd)) < 60){ const cc = cx(r.d), hh = half(r.d); tx = cc + 0.5*hh; }
+    }
+    const desA = clamp((tx - r.x)/110, -0.7, 0.7);
+    r.a += (desA - r.a)*Math.min(1, 3*dt);
+    // 玩家落後太多時對手會稍微放慢，領先太多時對手會加速，比賽比較緊湊
+    const gap = b.d - r.d;
+    const rMoto = veh === 'moto' && (era !== 'modern' || r.d < PARK);
+    const target = (rMoto ? VEHS.moto : VEHS.walk).rivalBase[r.k]*(stageId === 'jan' ? 0.88 : 1)*DF.rival*(1 + clamp(gap/4000, -0.12, DF.catchup))*(r.cd > 0 ? 0.35 : 1);
+    r.v += (target - r.v)*Math.min(1, 1.5*dt);
+    r.x += Math.sin(r.a)*r.v*dt;
+    r.d += Math.max(0, Math.cos(r.a)*r.v + flowAt(r.d))*dt;
+    r.x += driftAt(r.d)*dt;
+    const c2 = cx(r.d), h2 = half(r.d);
+    r.x = clamp(r.x, c2 - h2 + R, c2 + h2 - R);
+    // 對手也會撞到沙洲和漂流木（只會減速）
+    for (const s of SANDS){
+      if (Math.abs(s.d - r.d) > 90) continue;
+      const g = sandGeom(s), dx = r.x - g.x, dy = (r.d - s.d)/1.3, dist = Math.hypot(dx, dy) || 0.01;
+      if (dist < g.r + R){ r.x = g.x + dx/dist*(g.r + R); r.d = s.d + dy/dist*(g.r + R)*1.3; if (r.cd <= 0){ r.cd = 0.8; r.v *= 0.3; } }
+    }
+    for (const lg of LOGS){
+      if (Math.abs(lg.d - r.d) > 80) continue;
+      const g = logGeom(lg, T);
+      const ax = g.x - Math.cos(g.ang)*lg.hl, ay = lg.d - Math.sin(g.ang)*lg.hl;
+      const bx2 = g.x + Math.cos(g.ang)*lg.hl, by2 = lg.d + Math.sin(g.ang)*lg.hl;
+      const sd = segDist(r.x, r.d, ax, ay, bx2, by2), lim = R + 7;
+      if (sd.dist < lim){
+        const nx = (r.x - sd.qx)/(sd.dist || 0.01), ny = (r.d - sd.qy)/(sd.dist || 0.01);
+        r.x = sd.qx + nx*lim; r.d = sd.qy + ny*lim;
+        if (r.cd <= 0){ r.cd = 0.8; r.v *= 0.3; }
+      }
+    }
+    for (const c of CARS){
+      const cd = carD(c); if (Math.abs(cd - r.d) > 50) continue;
+      if (Math.abs(r.x - carX(c, cd)) < 15 + R*0.8 && Math.abs(r.d - cd) < 26 + R*0.8 && r.cd <= 0){ r.cd = 0.9; r.v *= 0.3; r.d = cd - 50; }
+    }
+    if (r.d >= ST.d1){ r.done = true; r.ft = t; toast('🏁 ' + r.name + ' 先到' + ST.to + '了！', true); Voice.say(r.name + '先到了', { pri:0 }); }
+  }
+  // 人跟人互撞：互相推開、稍微減速，不扣命
+  const all = [b].concat(rivals.filter(r => !r.done));
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++){
+    const p = all[i], q = all[j];
+    const dx = q.x - p.x, dd = (q.d - p.d)*0.6, dist = Math.hypot(dx, dd) || 0.01, min = R*1.7;
+    if (dist < min){
+      const push = (min - dist)/2, nx = dx/dist, nd = dd/dist;
+      p.x -= nx*push; q.x += nx*push; p.d -= nd*push/0.6; q.d += nd*push/0.6;
+      p.v *= 0.92; q.v *= 0.92;
+      if (i === 0 && bumpCD <= 0){ bumpCD = 0.5; Sound.play('bank'); }
+    }
+  }
+  // 名次變化提示
+  placeCD -= dt;
+  const pl = playerPlace();
+  if (pl !== lastPlace && placeCD <= 0){
+    toast(pl < lastPlace ? ('超前了！目前第 ' + pl + ' 名') : ('被超過了！目前第 ' + pl + ' 名'), pl > lastPlace);
+    Voice.say((pl < lastPlace ? '超前了，第' : '被超過了，第') + pl + '名', { pri:0 });
+    lastPlace = pl; placeCD = 2.5;
+  }
+}
+
+/* ========== 遊戲狀態 ========== */
+let state = 'start';
+let items = [], fullCD = 0, boostT = 0, shieldT = 0, cargo = 0, rafts = [], gongFx = 0, boxGot = [], cargoGot = [];
+let victoryPlayed = false, mintGot = 0, mintLeft = 3, mintBusy = false, mintT0 = 0, mintPos = 50, mintPh = 1.5;
+let jumpT = 0, prevD = 0, zoneRapid = false, tideState = 0, segNotice = 0, stam = 1, exhaustT = 0, restCount = 0;
+let b, t, got, announced, npcDone, talkNpc, talkLine, talkShown, talkFull, charmGot, bonus, parts, bumpCD, shake, cam, toastTimer, lives, invuln, countT, countHide, T;
+
+try { $('nameIn').value = localStorage.getItem(NAME_KEY) || ''; } catch(e){}
+try { const sel = JSON.parse(localStorage.getItem('hld-sel') || 'null'); if (sel && MODES[sel.mode] && (STAGES[sel.stageId] || sel.stageId === 'jan')){ mode = sel.mode; stageId = sel.stageId; if (DIFFS[sel.diff]) diff = sel.diff; if (VEHS[sel.veh]) veh = sel.veh; if (ERAS[sel.era]) era = sel.era; } } catch(e){}
+applySelection();  // 起始排行榜
+refreshVoice();
+refreshMute();
+
+function reset(){
+  ride = (era === 'modern' && veh === 'moto' && ST.d0 >= PARK) ? 'walk' : veh;
+  VEH = VEHS[ride]; mintGot = 0;
+  try { refreshPadLabels(); } catch(e){}
+  b = { x: cx(ST.d0 + 80), d: ST.d0 + 80, a: 0, v: 0 };
+  SILT_RATE = 0; stam = 1; exhaustT = 0; restCount = 0;
+  jumpT = 0; prevD = b.d; zoneRapid = false; tideState = 0; segNotice = 0;
+  t = 0; T = 0; silt = 0; got = CPS.map(() => false); announced = CPS.map(() => false); npcDone = CPS.map(() => false); charmGot = CHARMS.map(() => false); bonus = 0;
+  parts = []; bumpCD = 0; shake = 0; cam = b.d;
+  lives = LIVES; invuln = 0;
+  items = []; fullCD = 0; boostT = 0; shieldT = 0; cargo = 0; rafts = []; gongFx = 0;
+  boxGot = BOXES.map(() => false); cargoGot = CARGOS.map(() => false);
+  resetRivals();
+  updateHud();
+}
+reset();
+
+function toast(msg, warn){
+  const el = $('toast');
+  el.textContent = msg;
+  el.className = 'show' + (warn ? ' warn' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = warn ? 'warn' : ''; }, 1800);
+}
+function playerName(){
+  const n = $('nameIn').value.trim().slice(0, 10);
+  return n || '無名香客';
+}
+
+function startCountdown(){
+  if (state === 'count' || state === 'play') return;
+  Sound.init(); Voice.unlock(); Voice.stop(); Sound.stopMusic(); lastBeep = 4;
+  reset(); releaseKeys();
+  $('talk').classList.remove('on');
+  $('rulesP').classList.remove('on');
+  state = 'count'; countT = 3;
+  $('startP').classList.remove('on');
+  $('resultP').classList.remove('on');
+  $('hud').style.display = 'flex';
+  $('pad').style.display = 'flex';
+  refreshItem();
+  $('board').style.display = mode === 'race' ? 'flex' : 'none'; boardT = 0; if (mode === 'race') renderBoard(0);
+  $('mintP').classList.remove('on');
+  if (stageId === 'jan') setTimeout(() => { if (state === 'count') toast('🎂 二月初二交通管制，大家都用走的！'); }, 300);
+  const c = $('count'); c.style.display = 'block'; c.className = ''; c.textContent = '3';
+}
+$('goBtn').onclick = showRules;
+$('againBtn').onclick = startCountdown;
+$('homeBtn').onclick = () => {
+  $('resultP').classList.remove('on');
+  applySelection();
+  $('startP').classList.add('on');
+  state = 'start';
+  $('nameIn').select();
+};
+let clearArm = null;   // 按兩次才清除（有些瀏覽器會擋 confirm 對話框）
+$('clearBtn').onclick = () => {
+  const btn = $('clearBtn');
+  if (!clearArm){
+    btn.textContent = '再按一次確認清除';
+    clearArm = setTimeout(() => { clearArm = null; btn.textContent = '清除排行榜'; }, 3000);
+    return;
+  }
+  clearTimeout(clearArm); clearArm = null; btn.textContent = '清除排行榜';
+  saveRank([]);
+  renderRank($('rankResult'), [], null, 10);
+  renderRank($('rankStart'), [], null, 5);
+};
+
+function refreshItem(){
+  const btn = $('itemBtn');
+  const it = items[0];
+  btn.disabled = !it;
+  btn.classList.toggle('ready', !!it);
+  $('itemIc').textContent = it ? ITEMS[it].icon : '—';
+  btn.querySelector('small').textContent = it ? ITEMS[it].name : '道具';
+  const nx = $('itemNext');
+  nx.style.display = items[1] ? 'flex' : 'none';
+  nx.textContent = items[1] ? ITEMS[items[1]].icon : '';
+}
+function updateHud(){
+  $('cg').textContent = cargo;
+  $('tm').textContent = t.toFixed(1);
+  const sc = stageCPs();
+  $('cd').textContent = sc.filter(i => got[i]).length + '/' + sc.length;
+  const sbe = $('sb'); sbe.style.width = (stam*100) + '%'; sbe.className = exhaustT > 0 ? 'out' : stam < 0.3 ? 'low' : '';
+  $('lives').textContent = '❤️'.repeat(lives) + '🤍'.repeat(Math.max(0, LIVES - lives));
+  $('pl').textContent = playerPlace() + '/' + (rivals.length + 1);
+  $('pl').parentNode.style.display = mode === 'race' ? '' : 'none';
+}
+
+function bankBump(){
+  if (bumpCD > 0) return;
+  b.v *= 0.35; bumpCD = 0.6; shake = 0.2;
+  Sound.play('bank');
+  toast('撞到路邊了！', true);
+}
+function useItem(){
+  if (state !== 'play' || !items.length) return;
+  const it = items.shift(); refreshItem();
+  if (it === 'wind'){ boostT = 4; stam = 1; exhaustT = 0; Sound.play('wind'); toast(ITEMS.wind.icon + ' 來一碗' + ITEMS.wind.name + '，精神都來了！'); }
+  else if (it === 'flag'){ shieldT = 15; Sound.play('ding'); toast('🧧 戴上' + ITEMS.flag.name + '，可以擋掉一次撞擊'); }
+  else if (it === 'raft'){
+    const rd = b.d - 60;
+    rafts.push({ x: clamp(b.x, cx(rd) - half(rd) + 30, cx(rd) + half(rd) - 30), d: rd, life: 12 });
+    Sound.play('thud'); toast(ITEMS.raft.icon + ' ' + ITEMS.raft.name + '放在後面了，後面的人小心！');
+  } else if (it === 'gong'){
+    gongFx = 0.9; Sound.play('gong');
+    let n = 0;
+    for (const r of rivals){ if (!r.done && r.d > b.d - 100 && r.d - b.d < 700){ r.cd = Math.max(r.cd, 2.2); r.v *= 0.4; n++; } }
+    toast(n ? '🧨 劈哩啪啦！前面 ' + n + ' 個人嚇一跳慢下來' : '🧨 劈哩啪啦……可是附近沒有對手');
+  }
+}
+$('itemBtn').addEventListener('pointerdown', e => { e.preventDefault(); useItem(); });
+
+function hit(msg){
+  b.v *= 0.3;
+  if (invuln > 0) return;
+  if (shieldT > 0){ shieldT = 0; invuln = 1.0; Sound.play('ding'); toast('🧧 ' + ITEMS.flag.name + '擋下了這一撞！'); return; }
+  lives--; invuln = INVULN; shake = 0.4;
+  if (cargo > 0){ cargo--; msg += ' 掉了一份供品，'; }
+  Sound.play('hit');
+  for (let k=0; k<16; k++){
+    const a = Math.random()*Math.PI*2, sp = 40 + Math.random()*80;
+    parts.push({ x:b.x, d:b.d, vx:Math.cos(a)*sp, vd:Math.sin(a)*sp, life:0.7, splash:true });
+  }
+  updateHud();
+  if (lives <= 0){ endGame(false); return; }
+  toast(msg + ' 剩 ' + lives + ' 條命', true);
+  Voice.say('小心！剩' + lives + '條命');
+}
+
+/* ========== 更新 ========== */
+function update(dt){
+  t += dt; T += dt;
+  silt = 0;
+  bumpCD -= dt; invuln = Math.max(0, invuln - dt); shake = Math.max(0, shake - dt);
+
+  if (keys.left)  b.a -= 2.4*dt;
+  if (keys.right) b.a += 2.4*dt;
+  b.a = clamp(b.a, -1.25, 1.25);
+  fullCD -= dt; boostT = Math.max(0, boostT - dt); shieldT = Math.max(0, shieldT - dt); gongFx = Math.max(0, gongFx - dt);
+  // 體力（機車是引擎溫度）
+  const steep = inRapid(b.d);
+  if (exhaustT > 0){ exhaustT -= dt; if (exhaustT <= 0) stam = 0.45; }
+  const pushing = keys.up && exhaustT <= 0 && boostT <= 0;
+  if (pushing) stam -= VEH.drain*DF.drain*(steep ? 1.7 : 1)*dt;
+  else if (exhaustT <= 0) stam = Math.min(1, stam + VEH.recover*(keys.down ? 1.5 : 1)*dt);
+  if (stam <= 0 && exhaustT <= 0){
+    stam = 0; exhaustT = 1.4; restCount++;
+    toast(VEH.tired, true); Voice.say(VEH.tiredV); Sound.play('bank');
+  }
+  const load = 1 - cargo*CARGO_SLOW;
+  const target = (exhaustT > 0 ? 0 : (boostT > 0 ? VEH.boost : pushing ? VEH.fast : keys.down ? VEH.slow : VEH.base) * (keys.down && boostT <= 0 ? 1 : load))*(stageId === 'jan' ? 0.88 : 1);
+  b.v += (target - b.v) * Math.min(1, (keys.up ? 1.6 : 2.4)*dt);
+
+  b.x += Math.sin(b.a)*b.v*dt;
+  b.d += Math.max(0, Math.cos(b.a)*b.v + (exhaustT > 0 ? 0 : flowAt(b.d)))*dt;   // 上坡會被往下拉，但不會倒退嚕
+  jumpT = 0;
+  // 涼亭：體力回滿
+  for (const D of DROPS){
+    if (prevD < D && b.d >= D){
+      stam = 1; exhaustT = 0; Sound.play('ding'); toast('⛱ 在涼亭喘口氣，' + VEH.bar + '回滿了！'); Voice.say('涼亭休息，' + VEH.bar + '回滿', { pri:0 });
+      for (let k=0; k<18; k++){
+        const a = Math.random()*Math.PI*2, sp = 40 + Math.random()*80;
+        parts.push({ x:b.x, d:b.d, vx:Math.cos(a)*sp, vd:Math.sin(a)*sp, life:0.8, gold:true });
+      }
+    }
+  }
+  // 現代篇機車：到停車場停車，改用走的
+  if (ride === 'moto' && era === 'modern' && b.d >= PARK){
+    ride = 'walk'; VEH = VEHS.walk; stam = 1; exhaustT = 0; b.v = Math.min(b.v, VEH.fast);
+    refreshPadLabels(); Sound.play('ding');
+    toast('🅿 機車停好了，接下來用走的上山！'); Voice.say('機車停好了，改用走的', { pri:1 });
+  }
+  prevD = b.d;
+  // 陡坡提示
+  const rp = steep;
+  if (rp && !zoneRapid){ toast('⛰ 陡坡石階！很耗' + VEH.bar, true); Voice.say('陡坡來了'); }
+  zoneRapid = rp;
+  // 潮汐提示
+  const tg = $('tideTag');
+  if (inTideZone(b.d)){
+    const ph = tidePhase();
+    const ns = ph < TIDE.on ? 2 : ph > TIDE.period - 2.5 ? 1 : 0;
+    if (ns !== tideState){
+      if (ns === 2){ Sound.play('wind'); Voice.say('起霧了，看不清楚'); }
+      else if (ns === 1) Voice.say('山霧快來了', { pri:0 });
+      tideState = ns;
+    }
+    tg.style.display = ns ? 'block' : 'none';
+    tg.className = ns === 1 ? 'warn' : '';
+    tg.textContent = ns === 2 ? '🌫 起霧中：前面看不清楚，放慢一點' : '⚠ 山霧快來了！';
+  } else { tg.style.display = 'none'; tideState = 0; }
+  // 全程模式：進入中游、下游的提示
+  if (stageId === 'all'){
+    const sn = b.d >= 10000 ? 2 : b.d >= 5000 ? 1 : 0;
+    if (sn > segNotice){ segNotice = sn; toast(sn === 1 ? '進入山腰：茶園 → 山腰' : '進入山頂段：山腰 → 山頂'); Voice.say(sn === 1 ? '進入山腰' : '進入山頂段'); }
+  }
+
+  // 岸邊
+  const c = cx(b.d), h = half(b.d);
+  if (b.x < c-h+R){ b.x = c-h+R; b.a *= 0.5; bankBump(); }
+  else if (b.x > c+h-R){ b.x = c+h-R; b.a *= 0.5; bankBump(); }
+
+  // 沙洲
+  for (const s of SANDS){
+    if (Math.abs(s.d - b.d) > 90) continue;
+    const g = sandGeom(s);
+    const dx = b.x - g.x, dy = (b.d - s.d)/1.3;
+    const dist = Math.hypot(dx, dy) || 0.01;
+    if (dist < g.r + R){
+      b.x = g.x + dx/dist*(g.r+R);
+      b.d = s.d + dy/dist*(g.r+R)*1.3;
+      hit({ rock:'撞到石頭！', bush:'撞進樹叢！', cone:'撞到三角錐！' }[s.kind] || '撞到了！');
+      if (state !== 'play') return;
+    }
+  }
+  // 漂流木
+  for (const lg of LOGS){
+    if (Math.abs(lg.d - b.d) > 80) continue;
+    const g = logGeom(lg, T);
+    const ax = g.x - Math.cos(g.ang)*lg.hl, ay = lg.d - Math.sin(g.ang)*lg.hl;
+    const bx = g.x + Math.cos(g.ang)*lg.hl, by = lg.d + Math.sin(g.ang)*lg.hl;
+    const sd = segDist(b.x, b.d, ax, ay, bx, by);
+    const lim = R + 7;
+    if (sd.dist < lim){
+      const nx = (b.x - sd.qx)/(sd.dist || 0.01), ny = (b.d - sd.qy)/(sd.dist || 0.01);
+      b.x = sd.qx + nx*lim; b.d = sd.qy + ny*lim;
+      hit({ porter:'撞到下山的挑夫！', hiker:'撞到下山的登山客！', dog:'野狗衝出來了！', crowd:'被人潮擠到了！' }[lg.kind] || '撞到了！');
+      if (state !== 'play') return;
+    }
+  }
+  // 下山的車子
+  for (const c of CARS){
+    const cd = carD(c); if (Math.abs(cd - b.d) > 60) continue;
+    if (Math.abs(b.x - carX(c, cd)) < 15 + R*0.8 && Math.abs(b.d - cd) < 26 + R*0.8){
+      b.d = cd - (27 + R*0.8); hit('撞到下山的車子！'); Sound.play('horn');
+      if (state !== 'play') return;
+    }
+  }
+
+  // 碼頭：拿到史料卡 → 說書人出來講古（時間暫停）
+  for (let i = 0; i < CPS.length; i++){
+    const cp = CPS[i];
+    if (got[i]) continue;
+    if (Math.hypot(b.x - cpX(cp), b.d - cp.d) < 32 + R){
+      got[i] = true;
+      let extra = '';
+      if (cp.temple){
+        if (lives < MAX_LIVES){ lives++; extra = '土地公保庇 +1 命'; }
+        else { bonus += CHARM_BONUS; extra = '土地公保庇 +' + CHARM_BONUS + ' 分'; }
+      }
+      for (let k=0; k<22; k++){
+        const a = Math.random()*Math.PI*2, sp = 40 + Math.random()*90;
+        parts.push({ x:cpX(cp), d:cp.d, vx:Math.cos(a)*sp, vd:Math.sin(a)*sp, life:0.9, gold:true });
+      }
+      Sound.play('card');
+      updateHud();
+      startTalk(i, extra);
+      return;
+    }
+  }
+
+  // 史料卡預告
+  CPS.forEach((cp, i) => {
+    if (!got[i] && !announced[i] && cp.d - b.d < 800 && cp.d > b.d){
+      announced[i] = true;
+      toast('📜 前面有史料卡：' + CARDS[cp.card].name + '，走過去拿！');
+    }
+  });
+
+  // 道具木箱
+  BOXES.forEach((o, i) => {
+    if (boxGot[i] || Math.abs(o.d - b.d) > 60) return;
+    if (Math.hypot(b.x - boxX(o), b.d - o.d) < 24 + R){
+      if (items.length >= ITEM_SLOTS){   // 道具欄滿了：木箱留著，不會蓋掉手上的道具
+        if (fullCD <= 0){ toast('道具欄滿了（' + ITEM_SLOTS + ' 個），先用掉一個才能再拿', true); fullCD = 2; }
+        return;
+      }
+      boxGot[i] = true;
+      const pool = mode === 'race' ? ['wind', 'raft', 'flag', 'gong'] : ['wind', 'flag'];
+      const it = pool[Math.floor(Math.random()*pool.length)];
+      items.push(it);
+      Voice.say('拿到' + ITEMS[it].name, { pri:0 });
+      refreshItem(); Sound.play('box');
+      toast('拿到道具：' + ITEMS[it].icon + ' ' + ITEMS[it].name + '（' + ITEMS[it].desc + '）' + (items.length > 1 ? '，排在第 2 個' : ''));
+    }
+  });
+  // 貨物
+  CARGOS.forEach((o, i) => {
+    if (cargoGot[i] || Math.abs(o.d - b.d) > 60) return;
+    if (Math.hypot(b.x - boxX(o), b.d - o.d) < 22 + R){
+      if (cargo >= CARGO_MAX){ cargoGot[i] = true; toast('籃子已經滿了，拿不下了'); return; }
+      cargoGot[i] = true; cargo++; Sound.play('box');
+      const cn = o.kind === CARGO_KINDS.a[0] ? CARGO_KINDS.a[1] : CARGO_KINDS.b[1];
+      Voice.say('收下' + cn, { pri:0 });
+      toast('收下' + cn + '！變重了（' + cargo + '/' + CARGO_MAX + '）');
+    }
+  });
+  // 竹排：對手撞到會大幅減速
+  for (const rf of rafts){
+    rf.life -= dt;
+    for (const r of rivals){
+      if (r.done || rf.hitBy === r) continue;
+      if (Math.abs(r.x - rf.x) < 34 + R*0.6 && Math.abs(r.d - rf.d) < 22 + R*0.6){
+        rf.hitBy = r; r.cd = Math.max(r.cd, 1.8); r.v *= 0.15; rf.life = Math.min(rf.life, 0.6);
+        toast(ITEMS.raft.icon + ' ' + r.name + ' 被' + ITEMS.raft.name + '擋了一下！');
+      }
+    }
+  }
+  rafts = rafts.filter(rf => rf.life > 0);
+
+  // 平安符
+  CHARMS.forEach((ch, i) => {
+    if (charmGot[i]) return;
+    if (Math.hypot(b.x - charmX(ch), b.d - ch.d) < 22 + R){
+      charmGot[i] = true;
+      Sound.play('charm');
+      if (lives < MAX_LIVES){ lives++; toast('拿到平安符！+1 命'); Voice.say('平安符，加一條命', { pri:0 }); }
+      else { bonus += CHARM_BONUS; toast('平安符（命已滿）+' + CHARM_BONUS + ' 分'); }
+      for (let k=0; k<18; k++){
+        const a = Math.random()*Math.PI*2, sp = 40 + Math.random()*80;
+        parts.push({ x:charmX(ch), d:ch.d, vx:Math.cos(a)*sp, vd:Math.sin(a)*sp, life:0.8, red:true });
+      }
+    }
+  });
+
+  if (b.v > 70 && Math.random() < (ride === 'moto' ? 0.8 : 0.3)){
+    parts.push({ x: b.x - Math.sin(b.a)*26 + (Math.random()-0.5)*10, d: b.d - Math.cos(b.a)*26, vx:0, vd:0, life:0.6 });
+  }
+  for (const p of parts){ p.life -= dt; p.x += p.vx*dt; p.d += p.vd*dt; }
+  parts = parts.filter(p => p.life > 0);
+
+  updateRivals(dt);
+  renderBoard(dt);
+  cam = b.d;
+  updateHud();
+  if (b.d >= ST.d1) endGame(true);
+}
+
+/* ========== 結算 ========== */
+function endGame(done){
+  if (!done || state === 'arrive' || ST.d1 !== WL){ showResult(done); return; }
+  state = 'arrive'; releaseKeys();
+  $('pad').style.display = 'none'; $('board').style.display = 'none'; $('tideTag').style.display = 'none';
+  Sound.stopMusic(); Sound.play('victory'); victoryPlayed = true;
+  toast('🙏 到南山福德宮了！土地公保佑！');
+  Voice.say('到南山福德宮了，土地公保佑', { pri:2 });
+  setTimeout(() => { if (state === 'arrive'){ if (era === 'modern') startMint(); else showResult(true); } }, 2600);
+}
+/* ========== 換錢母小遊戲 ========== */
+function startMint(){
+  state = 'mint'; mintLeft = 3; mintGot = 0; mintBusy = false; mintT0 = performance.now(); mintPh = 1.2 + Math.random()*2;
+  $('hud').style.display = 'none';
+  $('mintLeft').textContent = mintLeft; $('mintGot').textContent = 0; $('mintMsg').textContent = '';
+  $('mintBtn').textContent = '投！'; $('mintCoin').className = '';
+  $('mintP').classList.add('on');
+  Voice.say('來換錢母，對準聚寶盆投下去', { pri:1 });
+  requestAnimationFrame(mintTick);
+}
+function mintTick(now){
+  if (state !== 'mint') return;
+  if (!mintBusy){
+    const spd = 2.3 + (3 - mintLeft)*0.9;
+    mintPos = 50 + 44*Math.sin((now - mintT0)/1000*spd + mintPh);
+    $('mintCoin').style.left = mintPos + '%';
+  }
+  requestAnimationFrame(mintTick);
+}
+function mintThrow(){
+  if (state !== 'mint' || mintBusy) return;
+  if (mintLeft <= 0){ $('mintP').classList.remove('on'); showResult(true); return; }
+  mintLeft--; mintBusy = true;
+  const ok = Math.abs(mintPos - 50) < 8;
+  $('mintCoin').className = 'drop';
+  if (ok){ mintGot++; Sound.play('charm'); $('mintMsg').textContent = '叮！換到一枚錢母！'; Voice.say('換到錢母了', { pri:0 }); }
+  else { Sound.play('thud'); $('mintMsg').textContent = '哎呀，沒投進聚寶盆……'; }
+  $('mintLeft').textContent = mintLeft; $('mintGot').textContent = mintGot;
+  setTimeout(() => {
+    $('mintCoin').className = ''; mintBusy = false; mintT0 = performance.now(); mintPh = 1.2 + Math.random()*2;
+    if (mintLeft <= 0){ $('mintBtn').textContent = '看成績'; $('mintMsg').textContent = '換到 ' + mintGot + ' 枚錢母，放進皮夾不要花掉喔！'; }
+  }, 800);
+}
+$('mintBtn').addEventListener('click', mintThrow);
+function showResult(done){
+  state = 'result';
+  $('mintP').classList.remove('on');
+  Sound.stopMusic(); Sound.play(done ? (victoryPlayed ? 'finish' : 'victory') : 'over'); victoryPlayed = false; Voice.stop();
+  releaseKeys();
+  clearTimeout(toastTimer); $('toast').className = '';
+  $('hud').style.display = 'none';
+  $('pad').style.display = 'none';
+  $('board').style.display = 'none';
+  $('count').style.display = 'none';
+  const rr = $('raceRes'); rr.innerHTML = '';
+  const fin = raceOrder(done);
+  fin.forEach((e, i) => { const row = boardRow(e, i, true); rr.appendChild(row); });
+
+  $('tideTag').style.display = 'none';
+  const sc = stageCPs();
+  const n = sc.filter(i => got[i]).length;
+  const prog = clamp((b.d - ST.d0)/(ST.d1 - ST.d0), 0, 1);
+  const race = mode === 'race';
+  const place = done && race ? 1 + rivals.filter(r => r.done).length : 0;
+  const par = (ST.d1 - ST.d0)/VEH.par;   // 標準秒數，越快完成分數越高
+  const score = done
+    ? Math.max(0, Math.round((par - t)*15)) + n*500 + lives*400 + bonus + cargo*CARGO_SCORE + mintGot*400 + (race ? PLACE_BONUS[place - 1] : 0)
+    : Math.round(prog*2000) + n*500 + bonus;
+  $('raceRes').style.display = race ? '' : 'none';
+  $('raceResTitle').style.display = race ? '' : 'none';
+  $('rPlace').parentNode.style.display = race ? '' : 'none';
+  
+
+  $('rTitle').textContent = done ? (race ? (place === 1 ? '第一名到' + ST.to + '！' : '到' + ST.to + '了！第 ' + place + ' 名') : '到' + ST.to + '了！') : VEH.fail;
+  const sayTitle = $('rTitle').textContent.replace(/\s/g, '');
+  setTimeout(() => { if (state === 'result') Voice.say(sayTitle); }, 1100);
+  $('rPlace').textContent = done ? place : '—';
+  $('finishText').textContent = done ? FINISH_TEXTS[stageId] : ('還差 ' + Math.round((1-prog)*100) + '% 就到' + ST.to + '，再試一次！');
+  $('rTime').textContent = t.toFixed(1);
+  $('rLives').textContent = lives;
+  $('rCargo').textContent = done ? cargo : 0;
+  $('rMint').textContent = mintGot; $('rMintBox').style.display = era === 'modern' ? '' : 'none';
+  $('rCards').textContent = n + '/' + sc.length;
+  $('rScore').textContent = score;
+  $('rLearn').textContent = (veh === 'moto' ? '這趟引擎熄火了 ' + restCount + ' 次。機車上山比較快，可是陡坡一樣很吃力。' : (era === 'modern' ? '這趟你停下來喘氣 ' + restCount + ' 次。現在上山有捷運、有車道，可是最後那段石階還是要自己爬。' : '這趟你停下來喘氣 ' + restCount + ' 次。古早香客上烘爐地，就是這樣一步一步、走走停停爬上去的。')) + (done ? ' 你帶了 ' + cargo + ' 份供品給土地公' + (era === 'modern' ? '，換到 ' + mintGot + ' 枚錢母。' : '。') : '');
+
+  const entry = { name: playerName(), score, time: +t.toFixed(1), cards: n, done, place, ts: Date.now() };
+  const list = loadRank(); list.push(entry);
+  list.sort((x, y) => y.score - x.score || x.ts - y.ts);
+  const kept = list.slice(0, 50);
+  saveRank(kept);
+  const myRank = kept.findIndex(r => r.ts === entry.ts) + 1;
+  $('rRankTitle').textContent = '排行榜・' + rankLabel() + (myRank ? '（' + entry.name + ' 第 ' + myRank + ' 名）' : '');
+  renderRank($('rankResult'), kept, entry.ts, 10);
+
+  const grid = $('cardGrid');
+  grid.innerHTML = '';
+  sc.forEach(i => {
+    const cp = CPS[i], c = CARDS[cp.card];
+    const el = document.createElement('div');
+    el.className = 'card ' + (got[i] ? 'got' : 'miss');
+    el.innerHTML = got[i] ? (c.name + '<small>' + c.era + '</small>') : ('？？？<small>沒拿到</small>');
+    if (got[i]) el.onclick = () => openCard(cp.card);
+    grid.appendChild(el);
+  });
+  $('resultP').classList.add('on');
+}
+let talkExtra = '';
+function startTalk(i, extra){
+  state = 'talk'; talkNpc = i; talkLine = 0; talkExtra = extra || '';
+  Sound.duck(true);
+  const cd = CARDS[CPS[i].card];
+  $('talkCard').textContent = '📜 取得史料卡：' + cd.name + (talkExtra ? '　' + talkExtra : '');
+  releaseKeys();
+  b.v = 0; cam = b.d;
+  clearTimeout(toastTimer); $('toast').className = '';
+  const n = NPCS[CPS[i].card];
+  $('talkAv').innerHTML = npcSvg(n.look);
+  $('talkNm').textContent = n.look === 'tudigong' ? '土地公' : '說書人・' + n.who;
+  // 直式：對話框放上方；橫式：放在說書人的另一側
+  $('talk').classList.toggle('top', !LAND || Math.sign(CPS[i].off) > 0);
+  showLine();
+  $('talk').classList.add('on');
+}
+function showLine(){
+  talkShown = 0; talkFull = false;
+  $('talkTx').textContent = '';
+  const np = NPCS[CPS[talkNpc].card];
+  $('talkNx').textContent = talkLine < np.lines.length - 1 ? '繼續 ▶' : '出發 ▶';
+  $('talkNx').style.visibility = 'hidden';
+  Voice.npc(np.lines[talkLine], np.look);
+}
+function advanceTalk(){
+  if (state !== 'talk') return;
+  const lines = NPCS[CPS[talkNpc].card].lines;
+  if (!talkFull){ talkShown = lines[talkLine].length; return; }   // 先把整句顯示完
+  Sound.play('tick');
+  if (talkLine < lines.length - 1){ talkLine++; showLine(); return; }
+  $('talk').classList.remove('on');
+  Voice.stop();
+  npcDone[talkNpc] = true;
+  invuln = Math.max(invuln, 1.0);
+  Sound.duck(false);
+  showPop(CARDS[CPS[talkNpc].card], talkExtra);
+  state = 'play';
+}
+function tickTalk(dt){
+  const line = NPCS[CPS[talkNpc].card].lines[talkLine];
+  if (talkShown < line.length){
+    talkShown = Math.min(line.length, talkShown + dt*28);
+    $('talkTx').textContent = line.slice(0, Math.floor(talkShown));
+  }
+  if (!talkFull && talkShown >= line.length){
+    talkFull = true; $('talkTx').textContent = line; $('talkNx').style.visibility = 'visible';
+  }
+}
+$('talk').onclick = advanceTalk;
+
+function showPop(c, extra){
+  $('popN').textContent = c.name;
+  $('popE').textContent = c.era;
+  $('popX').textContent = extra || '';
+  const el = $('pop'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+}
+function openCard(i){
+  const c = CARDS[i];
+  $('cName').textContent = c.name;
+  $('cEra').textContent = c.era;
+  $('cText').textContent = c.text;
+  $('cLearn').textContent = c.learn;
+  $('cSrc').textContent = c.src;
+  $('cardP').classList.add('on');
+}
+$('cClose').onclick = () => $('cardP').classList.remove('on');
+
+/* ========== 繪圖 ========== */
+function sy(d){ return LH*0.72 - (d - cam); }
+function dAt(y){ return cam + (LH*0.72 - y); }
+
+function riverPath(hf){
+  ctx.beginPath();
+  for (let y=-20; y<=LH+20; y+=10){ const d = dAt(y); ctx.lineTo(cx(d) - hf(d), y); }
+  for (let y=LH+20; y>=-20; y-=10){ const d = dAt(y); ctx.lineTo(cx(d) + hf(d), y); }
+  ctx.closePath();
+}
+function rrect(x, y, w, h, r){
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+}
+function label(text, x, y, gold, dy){
+  dy = dy || 0;
+  ctx.font = '700 15px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const w = ctx.measureText(text).width + 16;
+  if (!dy) x = LAND ? clamp(x, 70, LW - 95) : clamp(x, w/2 + 6, LW - w/2 - 30);
+  uprightText(x, y, () => {
+    ctx.fillStyle = gold ? '#ffd770' : 'rgba(255,248,230,.92)';
+    ctx.strokeStyle = gold ? '#7a3b12' : '#8b5a2b'; ctx.lineWidth = gold ? 2.5 : 2;
+    rrect(-w/2, -13 + dy, w, 26, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = gold ? '#5a2a08' : '#6a3a10'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 1 + dy);
+  });
+}
+
+/* ========== 岸上的建築（正面圖，中心在 0,0） ========== */
+function roofSwallow(w, y, h, col){   // 燕尾脊屋頂
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(-w/2 - 8, y + h); ctx.quadraticCurveTo(-w/2 + 2, y + h - 4, -w/2 + 6, y);
+  ctx.lineTo(w/2 - 6, y); ctx.quadraticCurveTo(w/2 - 2, y + h - 4, w/2 + 8, y + h); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,30,10,.35)'; ctx.lineWidth = 1;
+  for (let x = -w/2 + 4; x < w/2; x += 6){ ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x*1.08, y + h - 2); ctx.stroke(); }
+  ctx.strokeStyle = '#7a2a12'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-w/2 - 4, y - 9); ctx.quadraticCurveTo(-w/2 + 2, y - 1, -w/2 + 10, y - 2);
+  ctx.lineTo(w/2 - 10, y - 2); ctx.quadraticCurveTo(w/2 - 2, y - 1, w/2 + 4, y - 9); ctx.stroke();
+}
+function drawMetroIcon(x, y, r){            // 通用捷運圖示（列車正面）
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#1f5fa8'; ctx.beginPath(); ctx.arc(0, 0, r*0.86, 0, Math.PI*2); ctx.fill();
+  const w = r*0.9, h = r*1.05;
+  ctx.fillStyle = '#fff'; rrect(-w/2, -h/2 - r*0.08, w, h, r*0.22); ctx.fill();
+  ctx.fillStyle = '#1f5fa8'; rrect(-w/2 + r*0.12, -h/2 + r*0.06, w - r*0.24, h*0.38, r*0.08); ctx.fill();   // 車窗
+  ctx.beginPath(); ctx.arc(-w*0.26, h*0.22, r*0.09, 0, Math.PI*2); ctx.arc(w*0.26, h*0.22, r*0.09, 0, Math.PI*2); ctx.fill();   // 車燈
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = r*0.1; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-w*0.3, h/2 - r*0.02); ctx.lineTo(-w*0.45, r*0.72); ctx.moveTo(w*0.3, h/2 - r*0.02); ctx.lineTo(w*0.45, r*0.72); ctx.stroke();
+  ctx.restore();
+}
+function drawScene(type, text){
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-42, 26, 88, 7);
+  if (type === 'mrtgate'){                    // 起點：捷運南勢角站
+    ctx.fillStyle = '#9a9a9a'; ctx.fillRect(-54, 22, 108, 8);
+    ctx.fillStyle = '#d8dde2'; rrect(-52, -22, 104, 46, 5); ctx.fill();
+    ctx.fillStyle = '#e07a2a'; ctx.fillRect(-52, -30, 104, 10);                       // 橘色路線色帶
+    ctx.fillStyle = '#7fb6d4'; rrect(-46, -14, 92, 22, 3); ctx.fill();               // 玻璃帷幕
+    ctx.fillStyle = 'rgba(255,255,255,.45)'; for (let k = -40; k < 44; k += 14) ctx.fillRect(k, -12, 4, 18);
+    ctx.fillStyle = '#3b4a5a'; ctx.fillRect(-12, 6, 24, 18);                          // 出入口
+    ctx.fillStyle = '#fff'; ctx.fillRect(-1, 8, 2, 16);
+    drawMetroIcon(-34, -46, 15);
+    ctx.fillStyle = '#1f2a3a'; rrect(-16, -58, 70, 22, 4); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 12px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text || '南勢角站', 19, -47);
+  } else if (type === 'gate'){                       // 起點：牌樓
+    ctx.fillStyle = '#c9b48a'; ctx.fillRect(-44, 22, 88, 6);
+    ctx.fillStyle = '#8b3a1a'; ctx.fillRect(-36, -14, 9, 38); ctx.fillRect(27, -14, 9, 38);
+    ctx.fillStyle = '#b8432a'; ctx.fillRect(-40, -18, 80, 8);
+    roofSwallow(76, -32, 12, '#d9702b');
+    ctx.fillStyle = '#2b2118'; rrect(-22, -12, 44, 16, 2); ctx.fill();
+    ctx.fillStyle = '#ffd770'; ctx.font = '900 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text || '', 0, -3.5);
+    ctx.fillStyle = '#e03b2a';
+    for (const lx of [-31, 31]){ ctx.beginPath(); ctx.ellipse(lx, 2, 4, 5, 0, 0, Math.PI*2); ctx.fill(); }
+    ctx.fillStyle = '#b08a55'; ctx.fillRect(-20, 12, 10, 10); ctx.fillRect(-8, 14, 9, 8); ctx.fillRect(10, 12, 10, 10);
+  } else if (type === 'parking'){             // 停車場
+    ctx.fillStyle = '#5a5a5a'; rrect(-48, -6, 96, 32, 4); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; for (let px = -40; px <= 40; px += 16){ ctx.beginPath(); ctx.moveTo(px, -4); ctx.lineTo(px, 22); ctx.stroke(); }
+    const sc = ['#c62f22', '#2f6fa8', '#e8e8e8', '#d9a441', '#3f8a4a'];
+    for (let k = 0; k < 5; k++){ ctx.fillStyle = sc[k]; rrect(-36 + k*16, 0, 8, 18, 3); ctx.fill(); }
+    ctx.fillStyle = '#2f6fa8'; rrect(-12, -36, 24, 24, 4); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('P', 0, -23);
+  } else if (type === 'fort'){                // 終點廟埕前的大香爐
+    ctx.fillStyle = '#7a5a2a'; rrect(-22, -4, 44, 26, 6); ctx.fill();
+    ctx.fillStyle = '#d9a441'; rrect(-26, -10, 52, 9, 4); ctx.fill();
+    ctx.fillStyle = '#5a3a14'; ctx.fillRect(-18, 20, 6, 8); ctx.fillRect(12, 20, 6, 8);
+    ctx.fillStyle = 'rgba(225,225,225,.65)';
+    for (let k = 0; k < 4; k++){ ctx.beginPath(); ctx.arc(-6 + k*4 + Math.sin(T*1.5 + k)*3, -18 - k*10, 5 + k*2.5, 0, Math.PI*2); ctx.fill(); }
+  }
+}
+
+/* ========== 終點：大尊土地公像與南山福德宮 ========== */
+function drawGiantTudi(x, y, h){          // 照烘爐地大土地公像：黃袍、綠紅滾邊、圓形壽紋、黑柺杖、胸前捧元寶
+  const k = h/260;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  const gl = ctx.createRadialGradient(0, -160, 20, 0, -160, 190);
+  gl.addColorStop(0, 'rgba(255,225,130,' + (0.5 + 0.15*Math.sin(T*2)) + ')'); gl.addColorStop(1, 'rgba(255,215,90,0)');
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, -160, 190, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#9a9488'; rrect(-72, -14, 144, 30, 6); ctx.fill();                 // 基座
+  ctx.fillStyle = '#b8b2a5'; rrect(-62, -22, 124, 12, 4); ctx.fill();
+  ctx.fillStyle = '#a9c8d8'; rrect(-48, -42, 96, 24, 4); ctx.fill();                 // 淺藍內裙
+  ctx.fillStyle = '#3b2412'; rrect(-30, -24, 22, 8, 4); ctx.fill(); rrect(8, -24, 22, 8, 4); ctx.fill();
+  // 黃袍
+  const rg = ctx.createLinearGradient(-70, 0, 70, 0);
+  rg.addColorStop(0, '#d9a820'); rg.addColorStop(0.45, '#f6cf3a'); rg.addColorStop(1, '#d9a820');
+  ctx.fillStyle = rg;
+  ctx.beginPath(); ctx.moveTo(-50, -176); ctx.quadraticCurveTo(-66, -110, -70, -38); ctx.lineTo(70, -38); ctx.quadraticCurveTo(66, -110, 50, -176); ctx.closePath(); ctx.fill();
+  // 滾邊：外綠、內紅（前襟與下襬）
+  function trim(path){ ctx.lineCap = 'butt'; ctx.strokeStyle = '#3f8a4a'; ctx.lineWidth = 9; path(); ctx.stroke(); ctx.strokeStyle = '#c62f22'; ctx.lineWidth = 2.5; path(); ctx.stroke(); }
+  trim(() => { ctx.beginPath(); ctx.moveTo(-26, -172); ctx.quadraticCurveTo(-4, -150, -6, -40); });
+  trim(() => { ctx.beginPath(); ctx.moveTo(-68, -44); ctx.lineTo(68, -44); });
+  ctx.fillStyle = '#e0b040'; rrect(-48, -112, 96, 7, 3); ctx.fill();                // 腰帶
+  ctx.fillStyle = '#c62f22'; ctx.fillRect(-46, -110, 92, 2);
+  // 圓形壽紋
+  function medal(mx, my, r){
+    ctx.fillStyle = '#f6cf3a'; ctx.strokeStyle = '#7a5a2a'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(mx - r*0.55, my - r*0.55, r*1.1, r*1.1);
+    ctx.strokeRect(mx - r*0.25, my - r*0.25, r*0.5, r*0.5);
+    ctx.beginPath(); ctx.moveTo(mx - r*0.55, my); ctx.lineTo(mx - r*0.25, my); ctx.moveTo(mx + r*0.25, my); ctx.lineTo(mx + r*0.55, my);
+    ctx.moveTo(mx, my - r*0.55); ctx.lineTo(mx, my - r*0.25); ctx.moveTo(mx, my + r*0.25); ctx.lineTo(mx, my + r*0.55); ctx.stroke();
+  }
+  medal(32, -76, 15); medal(-40, -70, 12); medal(44, -150, 12);
+  // 袖子（綠紅袖口）
+  ctx.fillStyle = '#efc533';
+  ctx.beginPath(); ctx.ellipse(-56, -142, 20, 36, 0.4, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(52, -132, 20, 34, -0.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#3f8a4a'; ctx.beginPath(); ctx.ellipse(-42, -152, 12, 7, 0.5, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(32, -140, 12, 7, -0.6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#c62f22'; ctx.beginPath(); ctx.ellipse(-40, -153, 8, 4, 0.5, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(30, -141, 8, 4, -0.6, 0, Math.PI*2); ctx.fill();
+  // 黑色彎曲柺杖（畫面左手邊，比頭還高）
+  ctx.strokeStyle = '#3b2e24'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-48, -300); ctx.quadraticCurveTo(-40, -270, -46, -240); ctx.quadraticCurveTo(-52, -200, -44, -160);
+  ctx.quadraticCurveTo(-38, -110, -46, -60); ctx.lineTo(-44, -16); ctx.stroke();
+  ctx.strokeStyle = '#5a4838'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(-50, -290); ctx.quadraticCurveTo(-43, -265, -48, -240); ctx.stroke();
+  ctx.fillStyle = '#3b2e24'; ctx.beginPath(); ctx.ellipse(-48, -302, 6, 9, 0.2, 0, Math.PI*2); ctx.fill();
+  // 握柺杖的手
+  ctx.fillStyle = '#f2c79a'; ctx.beginPath(); ctx.ellipse(-44, -162, 9, 11, 0, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#d9a07a'; ctx.lineWidth = 1.2; for (const fy of [-166, -161, -156]){ ctx.beginPath(); ctx.moveTo(-50, fy); ctx.lineTo(-38, fy); ctx.stroke(); }
+  // 胸前捧元寶的手
+  ctx.fillStyle = '#ffcf40'; ctx.strokeStyle = '#a8741a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(2, -132); ctx.quadraticCurveTo(26, -106, 50, -132); ctx.quadraticCurveTo(40, -125, 26, -125); ctx.quadraticCurveTo(12, -125, 2, -132); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(26, -131, 11, 10, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2c79a'; ctx.beginPath(); ctx.ellipse(30, -116, 16, 7, -0.15, 0, Math.PI*2); ctx.fill();
+  // 臉
+  ctx.fillStyle = '#f5cfa6'; ctx.beginPath(); ctx.arc(0, -204, 26, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#f0b090'; ctx.beginPath(); ctx.arc(-15, -196, 6, 0, Math.PI*2); ctx.arc(15, -196, 6, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#3b2412'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(-10, -207, 5, Math.PI*1.1, Math.PI*1.9); ctx.stroke();      // 笑眼
+  ctx.beginPath(); ctx.arc(10, -207, 5, Math.PI*1.1, Math.PI*1.9); ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.moveTo(-22, -216); ctx.quadraticCurveTo(-12, -224, -4, -217); ctx.moveTo(4, -217); ctx.quadraticCurveTo(12, -224, 22, -216); ctx.stroke();
+  // 白色大鬍子
+  ctx.fillStyle = '#fbfbf6'; ctx.strokeStyle = '#d8d8d0'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(-26, -200); ctx.quadraticCurveTo(-34, -168, -14, -150); ctx.quadraticCurveTo(0, -142, 14, -150);
+  ctx.quadraticCurveTo(34, -168, 26, -200); ctx.quadraticCurveTo(14, -186, 0, -190); ctx.quadraticCurveTo(-14, -186, -26, -200); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#e2e2da'; ctx.lineWidth = 1;
+  for (let q = -3; q <= 3; q++){ ctx.beginPath(); ctx.moveTo(q*6, -184); ctx.lineTo(q*7, -154); ctx.stroke(); }
+  ctx.fillStyle = '#fbfbf6'; ctx.beginPath(); ctx.moveTo(-18, -192); ctx.quadraticCurveTo(0, -202, 18, -192); ctx.quadraticCurveTo(0, -186, -18, -192); ctx.fill();   // 八字鬍
+  ctx.fillStyle = '#d0403a'; ctx.beginPath(); ctx.ellipse(0, -188, 5, 2.6, 0, 0, Math.PI*2); ctx.fill();   // 紅嘴唇
+  // 金黃色帽子，正面一顆紅珠
+  ctx.fillStyle = '#e8b830';
+  ctx.beginPath(); ctx.moveTo(-27, -222); ctx.lineTo(-25, -240); ctx.quadraticCurveTo(0, -262, 25, -240); ctx.lineTo(27, -222); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#c99a20'; ctx.fillRect(-27, -228, 54, 7);
+  ctx.strokeStyle = '#8b6a3a'; ctx.lineWidth = 1; for (let q = -24; q < 24; q += 6){ ctx.strokeRect(q, -227, 4, 5); }
+  ctx.fillStyle = '#d9302a'; ctx.beginPath(); ctx.arc(0, -242, 5.5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(-1.5, -243.5, 1.8, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function drawSummit(){
+  const dB = WL + 110, yB = sy(dB);
+  if (yB < -60 || yB > LH + 420) return;
+  const x0 = clamp(cx(WL + 300), 170, LW - 170);
+  // 廟埕石板地
+  ctx.fillStyle = '#cdbb92'; rrect(x0 - 200, yB - 330, 400, 380, 20); ctx.fill();
+  ctx.strokeStyle = 'rgba(140,115,75,.35)'; ctx.lineWidth = 1.5;
+  for (let yy = yB - 320; yy < yB + 50; yy += 26){ ctx.beginPath(); ctx.moveTo(x0 - 196, yy); ctx.lineTo(x0 + 196, yy); ctx.stroke(); }
+  // 後方大土地公像
+  drawGiantTudi(x0 + 8, yB - 120, 280);
+  // 前方南山福德宮
+  ctx.save(); ctx.translate(x0, yB - 20); ctx.scale(2.7, 2.7);
+  drawBuilding('temple', '');
+  ctx.fillStyle = '#2b2118'; rrect(-17, -6, 34, 9, 1.5); ctx.fill();
+  ctx.fillStyle = '#ffd770'; ctx.font = '900 5.6px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('南山福德宮', 0, -1.3);
+  ctx.restore();
+  // 兩旁燈籠
+  for (const lx of [x0 - 130, x0 + 130]){
+    ctx.strokeStyle = '#5a3a14'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lx, yB + 30); ctx.lineTo(lx, yB - 40); ctx.stroke();
+    ctx.fillStyle = '#e03b2a'; ctx.beginPath(); ctx.ellipse(lx, yB - 44, 11, 14, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ffd770'; ctx.fillRect(lx - 6, yB - 60, 12, 3); ctx.fillRect(lx - 6, yB - 31, 12, 3);
+  }
+}
+
+function drawBuilding(type, sign){
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-38, 24, 80, 7);
+  if (type === 'mazu' || type === 'temple'){
+    ctx.fillStyle = '#c9b48a'; ctx.fillRect(-40, 18, 80, 8);                 // 台基
+    ctx.fillStyle = '#b8432a'; ctx.fillRect(-31, -6, 62, 25);                 // 牆
+    ctx.fillStyle = '#6a2a10'; ctx.fillRect(-9, 2, 18, 17);                   // 門
+    ctx.fillStyle = '#d9a441'; ctx.fillRect(-0.8, 2, 1.6, 17);
+    ctx.fillStyle = '#e8c070'; ctx.fillRect(-26, 4, 10, 9); ctx.fillRect(16, 4, 10, 9);
+    ctx.strokeStyle = '#8b3a1a'; ctx.lineWidth = 1;
+    for (const wx of [-26, 16]) for (let k = 1; k < 4; k++){ ctx.beginPath(); ctx.moveTo(wx + k*2.5, 4); ctx.lineTo(wx + k*2.5, 13); ctx.stroke(); }
+    if (type === 'temple'){ roofSwallow(56, -30, 10, '#c8662e'); }           // 龍山寺：重簷
+    roofSwallow(66, -18, 13, type === 'mazu' ? '#d9702b' : '#c8662e');
+    ctx.fillStyle = '#e8c070'; ctx.beginPath(); ctx.arc(0, type === 'temple' ? -35 : -23, 3.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#2b2118'; rrect(-9, -5, 18, 8, 1.5); ctx.fill();          // 匾額
+    ctx.fillStyle = '#ffd770'; ctx.font = '900 7px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sign || '', 0, -0.8);
+    ctx.fillStyle = '#e03b2a';
+    for (const lx of [-17, 17]){ ctx.beginPath(); ctx.ellipse(lx, -1, 3.2, 4, 0, 0, Math.PI*2); ctx.fill(); }
+  } else if (type === 'shop' || type === 'tea'){
+    const n = type === 'shop' ? 3 : 2, uw = type === 'shop' ? 24 : 34;
+    for (let k = 0; k < n; k++){
+      const x0 = -n*uw/2 + k*uw;
+      ctx.fillStyle = k % 2 ? '#c27a4e' : '#b56a42'; ctx.fillRect(x0, -10, uw, 34);
+      ctx.fillStyle = '#5a3018';
+      ctx.beginPath(); ctx.moveTo(x0 - 2, -10); ctx.lineTo(x0 + uw/2, -22); ctx.lineTo(x0 + uw + 2, -10); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#3b2412'; ctx.fillRect(x0 + uw/2 - 5, 10, 10, 14);
+      ctx.fillStyle = '#f0d9a0'; ctx.fillRect(x0 + 4, -4, uw - 8, 8);
+    }
+    ctx.fillStyle = 'rgba(70,40,20,.5)'; ctx.fillRect(-n*uw/2, 8, n*uw, 3);   // 亭仔腳
+    if (type === 'tea'){
+      ctx.fillStyle = '#4f7a3e'; ctx.beginPath(); ctx.arc(0, -2, 9, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff3cf'; ctx.font = '900 11px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('茶', 0, -1);
+      ctx.fillStyle = '#c9a66b';
+      for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.ellipse(-30 + k*8, 26, 4, 3, 0, 0, Math.PI*2); ctx.fill(); }  // 茶簍
+    } else {
+      ctx.fillStyle = '#c62f22'; ctx.fillRect(-6, -8, 12, 14);
+      ctx.fillStyle = '#ffd770'; ctx.font = '900 9px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sign || '郊', 0, -1);
+    }
+  } else if (type === 'kiln'){                 // 鶯歌陶窯
+    ctx.fillStyle = '#9a5a3a'; ctx.beginPath(); ctx.ellipse(-8, 12, 30, 22, 0, Math.PI, 0); ctx.fill();
+    ctx.fillRect(-38, 12, 60, 12);
+    ctx.fillStyle = '#6e3a22'; ctx.beginPath(); ctx.ellipse(-8, 18, 7, 8, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(-15, 18, 14, 6);
+    ctx.fillStyle = '#ff9a3c'; ctx.fillRect(-12, 19, 8, 5);
+    ctx.fillStyle = '#7a4a2a'; ctx.fillRect(14, -24, 9, 36);
+    ctx.fillStyle = 'rgba(200,200,200,.6)';
+    for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.arc(19 + k*4, -30 - k*8 + Math.sin(T*2 + k)*2, 5 + k*2, 0, Math.PI*2); ctx.fill(); }
+    ctx.fillStyle = '#b5703f';
+    for (const [px, pw] of [[30, 6], [38, 5], [34, 4]]){ ctx.beginPath(); ctx.ellipse(px, 20 - pw, pw, pw*1.2, 0, 0, Math.PI*2); ctx.fill(); }
+  } else if (type === 'mrt'){                 // 捷運站出口
+    ctx.fillStyle = '#d8dde2'; rrect(-38, -16, 76, 40, 4); ctx.fill();
+    ctx.fillStyle = '#e07a2a'; ctx.fillRect(-38, -22, 76, 8);
+    ctx.fillStyle = '#fff'; ctx.font = '900 7px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('捷運南勢角站', 4, -18);
+    drawMetroIcon(-30, -18, 8);
+    ctx.fillStyle = '#7fb6d4'; rrect(-32, -10, 64, 20, 3); ctx.fill();
+    ctx.fillStyle = '#3b4a5a'; ctx.fillRect(-9, 4, 18, 20);
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(-28, -8, 6, 16); ctx.fillRect(18, -8, 6, 16);
+  } else if (type === 'trail'){               // 登山步道口
+    ctx.fillStyle = '#8f8b80'; for (let k = 0; k < 4; k++) ctx.fillRect(-14 + k*2, 20 - k*6, 28 - k*4, 5);
+    ctx.fillStyle = '#6b4a2b'; ctx.fillRect(-30, -20, 4, 44); ctx.fillRect(26, -20, 4, 44);
+    ctx.fillStyle = '#a8703f'; rrect(-34, -26, 68, 18, 3); ctx.fill();
+    ctx.fillStyle = '#fff3cf'; ctx.font = '900 10px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('登山步道', 0, -16.5);
+  } else if (type === 'hwy'){                 // 國道高架
+    ctx.fillStyle = '#7d7d7d'; for (const px of [-30, 0, 30]) ctx.fillRect(px - 3, -2, 6, 26);
+    ctx.fillStyle = '#9a9a9a'; ctx.fillRect(-46, -16, 92, 16);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(-44, -8); ctx.lineTo(44, -8); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#2f6a3a'; rrect(-20, -34, 40, 14, 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 8px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('國道 3', 0, -27);
+    ctx.fillStyle = '#c62f22'; rrect(14, -15, 14, 7, 2); ctx.fill();
+  } else if (type === 'caishen'){             // 財神殿（紅色霓虹）
+    ctx.fillStyle = '#c9b48a'; ctx.fillRect(-46, 18, 92, 8);
+    ctx.fillStyle = '#c4282a'; ctx.fillRect(-40, -6, 80, 25);
+    roofSwallow(92, -20, 13, '#d9702b');
+    ctx.fillStyle = '#ff5a4a'; for (let k = 0; k < 7; k++){ ctx.beginPath(); ctx.ellipse(-30 + k*10, 8, 3, 4, 0, 0, Math.PI*2); ctx.fill(); }
+    ctx.fillStyle = '#2b0a0a'; rrect(-24, -6, 48, 11, 2); ctx.fill();
+    ctx.save(); ctx.shadowColor = '#ffb040'; ctx.shadowBlur = 8;
+    ctx.fillStyle = '#ffd36a'; ctx.font = '900 8px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('財神殿', 0, -0.5); ctx.restore();
+  } else if (type === 'bronze'){              // 摸元寶的土地公銅像
+    ctx.fillStyle = '#8f8b80'; rrect(-16, 10, 32, 14, 3); ctx.fill();
+    ctx.fillStyle = '#8a6a2a'; ctx.beginPath(); ctx.moveTo(-12, 10); ctx.lineTo(-9, -12); ctx.lineTo(9, -12); ctx.lineTo(12, 10); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -18, 7, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#d8d0b0'; ctx.beginPath(); ctx.moveTo(-5, -16); ctx.quadraticCurveTo(0, -6, 5, -16); ctx.fill();
+    ctx.fillStyle = '#ffd770'; ctx.beginPath(); ctx.ellipse(-12, -4, 6, 4, 0, 0, Math.PI*2); ctx.fill();   // 被摸到發亮的元寶
+    ctx.fillStyle = 'rgba(255,240,170,' + (0.5 + 0.4*Math.sin(T*4)) + ')'; ctx.beginPath(); ctx.arc(-12, -4, 9, 0, Math.PI*2); ctx.fill();
+  } else if (type === 'coin'){                // 聚寶盆
+    ctx.fillStyle = '#c9b48a'; ctx.fillRect(-30, 16, 60, 8);
+    ctx.fillStyle = '#d9a441'; ctx.beginPath(); ctx.ellipse(0, 8, 28, 12, 0, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#8b5a1a'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#7a4a10'; ctx.beginPath(); ctx.ellipse(0, 4, 23, 7, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ffcf40'; for (const [px, py] of [[-10, 3], [0, 5], [9, 2], [-4, 0], [5, -1]]){ ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI*2); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,' + (0.5 + 0.5*Math.sin(T*5)) + ')'; ctx.beginPath(); ctx.arc(12, -8, 2.5, 0, Math.PI*2); ctx.fill();
+  } else if (type === 'view'){                // 觀景台
+    ctx.fillStyle = '#c9b48a'; ctx.fillRect(-40, 4, 80, 20);
+    ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-40, -6); ctx.lineTo(40, -6); ctx.stroke();
+    for (let px = -38; px <= 38; px += 10){ ctx.beginPath(); ctx.moveTo(px, -6); ctx.lineTo(px, 6); ctx.stroke(); }
+    ctx.fillStyle = '#4a4a4a'; ctx.fillRect(14, 8, 3, 12); ctx.save(); ctx.translate(15, 6); ctx.rotate(-0.4); ctx.fillRect(-2, -10, 5, 14); ctx.restore();
+    ctx.fillStyle = '#8b5a2b'; ctx.fillRect(-30, 12, 26, 5);
+  } else if (type === 'stone'){               // 三塊石板搭的小祠
+    ctx.fillStyle = '#4f7a3e';
+    for (const [tx, tw] of [[-32, 10], [-20, 8], [24, 9], [34, 8]]){ rrect(tx - tw, 14, tw*2, 10, 5); ctx.fill(); }   // 茶樹
+    ctx.fillStyle = '#c9b48a'; ctx.fillRect(-22, 18, 44, 7);
+    ctx.fillStyle = '#8f8b80'; ctx.fillRect(-16, -6, 6, 24); ctx.fillRect(10, -6, 6, 24);
+    ctx.fillStyle = '#a19d93'; ctx.fillRect(-20, -12, 40, 7);
+    ctx.fillStyle = '#5a4030'; ctx.fillRect(-10, -5, 20, 23);
+    ctx.fillStyle = '#c62f22'; ctx.fillRect(-4, 2, 8, 10);
+    ctx.fillStyle = '#8b5a2b'; rrect(-5, 18, 10, 5, 1); ctx.fill();
+    ctx.strokeStyle = 'rgba(210,200,190,.8)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, 18); ctx.quadraticCurveTo(4 + Math.sin(T*2)*2, 10, 0, 4); ctx.stroke();
+  } else if (type === 'mine'){                // 煤礦坑口
+    ctx.fillStyle = '#6b5a45'; ctx.beginPath(); ctx.moveTo(-44, 24); ctx.quadraticCurveTo(-30, -30, 0, -32); ctx.quadraticCurveTo(30, -30, 44, 24); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1e1813'; ctx.beginPath(); ctx.moveTo(-14, 24); ctx.lineTo(-14, 0); ctx.quadraticCurveTo(0, -14, 14, 0); ctx.lineTo(14, 24); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-15, 24); ctx.lineTo(-15, -1); ctx.quadraticCurveTo(0, -16, 15, -1); ctx.lineTo(15, 24); ctx.stroke();
+    ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-6, 24); ctx.lineTo(-6, 34); ctx.moveTo(6, 24); ctx.lineTo(6, 34); ctx.stroke();
+    ctx.fillStyle = '#3a3a3a'; ctx.fillRect(18, 10, 18, 12); ctx.fillStyle = '#111';
+    for (let k = 0; k < 4; k++){ ctx.beginPath(); ctx.arc(21 + k*4, 9, 3, 0, Math.PI*2); ctx.fill(); }   // 台車上的煤
+    ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(22, 23, 2.5, 0, Math.PI*2); ctx.arc(32, 23, 2.5, 0, Math.PI*2); ctx.fill();
+  } else if (type === 'stove'){               // 烘爐
+    ctx.fillStyle = '#b5703f'; rrect(-18, -16, 36, 40, 8); ctx.fill();
+    ctx.fillStyle = '#9a5a30'; ctx.fillRect(-18, -16, 36, 6);
+    ctx.fillStyle = '#3b2412'; rrect(-8, 4, 16, 12, 3); ctx.fill();
+    ctx.fillStyle = '#ff9a3c'; rrect(-6, 9, 12, 6, 2); ctx.fill();
+    ctx.fillStyle = '#5a4a3a'; rrect(-20, -24, 40, 8, 3); ctx.fill();   // 鍋
+    ctx.fillStyle = 'rgba(230,230,230,.6)';
+    for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.arc(-4 + k*5, -30 - k*7 + Math.sin(T*2 + k)*2, 4 + k*2, 0, Math.PI*2); ctx.fill(); }
+  } else if (type === 'port'){
+    ctx.fillStyle = '#9a7a55'; ctx.fillRect(-30, -6, 44, 30);
+    ctx.fillStyle = '#5a4030'; ctx.beginPath(); ctx.moveTo(-34, -6); ctx.lineTo(-8, -20); ctx.lineTo(18, -6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#3b2412'; ctx.fillRect(-14, 8, 12, 16);
+    ctx.strokeStyle = '#5a3a1c'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(28, 24); ctx.lineTo(28, -26); ctx.stroke();
+    ctx.fillStyle = '#c62f22'; ctx.beginPath(); ctx.moveTo(28, -26); ctx.lineTo(42, -21); ctx.lineTo(28, -16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#b08a55'; ctx.fillRect(18, 14, 8, 8); ctx.fillRect(30, 16, 8, 8); ctx.fillRect(24, 8, 8, 7);
+    if (sign){
+      ctx.fillStyle = '#2b2118'; ctx.fillRect(-18, -3, 20, 12);
+      ctx.fillStyle = '#ffd770'; ctx.font = '900 9px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sign, -8, 3);
+    }
+  }
+}
+
+function uprightText(x, y, fn){   // 橫式時把文字轉正
+  ctx.save(); ctx.translate(x, y); if (LAND) ctx.rotate(-Math.PI/2); fn(); ctx.restore();
+}
+function townNear(d, side){ return TOWNS.some(tw => tw.side === side && Math.abs(tw.d - d) < 320); }
+
+function drawBoatAt(x, y, a, col, alpha, sc, mt){
+  if (mt === undefined) mt = ride === 'moto';
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(a); ctx.scale(BOAT_SCALE*(sc || 1), BOAT_SCALE*(sc || 1));
+  ctx.globalAlpha = alpha;
+  const sw = Math.sin(T*11 + x*0.05)*5;
+  if (mt){
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(3, 4, 8, 20, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#222'; rrect(-2.5, -22, 5, 10, 2); ctx.fill(); rrect(-2.5, 11, 5, 10, 2); ctx.fill();   // 輪子
+    ctx.fillStyle = col; rrect(-6.5, -15, 13, 28, 5); ctx.fill();                                          // 車身
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; rrect(-4, -13, 3, 10, 1.5); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(10, -12); ctx.stroke();   // 把手
+    ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.arc(0, -19, 2, 0, Math.PI*2); ctx.fill();               // 車燈
+    ctx.fillStyle = '#3b4a5a'; ctx.beginPath(); ctx.ellipse(0, -1, 8.5, 6, 0, 0, Math.PI*2); ctx.fill();    // 騎士肩膀
+    ctx.fillStyle = '#f2c79a'; ctx.beginPath(); ctx.arc(-9, -9, 2.2, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(9, -9, 2.2, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#d9b26a'; ctx.beginPath(); ctx.arc(0, -2, 6.5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#8b6a3a'; ctx.lineWidth = 1; ctx.stroke();
+  } else {
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(3, 4, 10, 12, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#3b2412';                                                                               // 腳
+    ctx.beginPath(); ctx.ellipse(-4, -sw, 2.6, 4, 0, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(4, sw, 2.6, 4, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, 1, 9.5, 6, 0, 0, Math.PI*2); ctx.fill();         // 衣服
+    ctx.fillStyle = '#f2c79a';                                                                               // 手
+    ctx.beginPath(); ctx.arc(-9.5, 1 + sw*0.6, 2.4, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(9.5, 1 - sw*0.6, 2.4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#d9b26a'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI*2); ctx.fill();                // 斗笠
+    ctx.strokeStyle = '#8b6a3a'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawBoat(){
+  const js = jumpT > 0 ? 1 + 0.35*Math.sin(Math.PI*(1 - jumpT/0.6)) : 1;
+  const y = sy(b.d);
+  if (gongFx > 0){   // 銅鑼的聲波
+    for (let k = 0; k < 3; k++){
+      const rr = (0.9 - gongFx)*300 + k*40;
+      ctx.strokeStyle = 'rgba(255,215,112,' + (gongFx*0.8) + ')'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(b.x, y, rr, Math.PI*1.1, Math.PI*1.9); ctx.stroke();
+    }
+  }
+  if (boostT > 0){   // 順風的風線
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
+    for (let k = 0; k < 5; k++){
+      const xx = b.x + (k - 2)*12, off = ((T*600 + k*37) % 80);
+      ctx.beginPath(); ctx.moveTo(xx, y + 30 + off); ctx.lineTo(xx, y + 60 + off); ctx.stroke();
+    }
+  }
+  drawBoatAt(b.x, y, b.a, boostT > 0 ? '#ff8a3c' : '#c4572f', (invuln > 0 && Math.floor(invuln*10) % 2 === 0) ? 0.35 : 1, js);
+  if (cargo > 0){    // 帶的供品：步行挑在扁擔兩頭，機車綁在後座
+    ctx.save(); ctx.translate(b.x, y); ctx.rotate(b.a); ctx.scale(BOAT_SCALE, BOAT_SCALE);
+    if (ride === 'moto'){
+      for (let k = 0; k < cargo; k++){ ctx.fillStyle = k % 2 ? '#c62f22' : '#f2a0a8'; ctx.strokeStyle = '#5a3519'; ctx.lineWidth = 0.6; ctx.fillRect(-6 + (k % 3)*4, 8 + Math.floor(k/3)*3.5, 3.6, 3.2); ctx.strokeRect(-6 + (k % 3)*4, 8 + Math.floor(k/3)*3.5, 3.6, 3.2); }
+    } else {
+      const r2 = 3 + cargo*0.6;
+      ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-15, 3); ctx.lineTo(15, 3); ctx.stroke();
+      for (const sx of [-15, 15]){ ctx.fillStyle = '#b8955a'; ctx.beginPath(); ctx.arc(sx, 3, r2, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 0.8; ctx.stroke();
+        ctx.fillStyle = '#c62f22'; ctx.beginPath(); ctx.arc(sx, 3, r2*0.45, 0, Math.PI*2); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  if (shieldT > 0){  // 令旗護盾
+    const pr = 40 + Math.sin(T*6)*3;
+    ctx.strokeStyle = 'rgba(255,215,112,' + (shieldT < 3 && Math.floor(shieldT*6) % 2 ? 0.3 : 0.85) + ')'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(b.x, y, pr, 0, Math.PI*2); ctx.stroke();
+    uprightText(b.x + pr*0.7, y - pr*0.7, () => { ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🧧', 0, 0); });
+  }
+}
+function placeTag(x, y, place, text, col, me){
+  uprightText(x, y, () => {
+    ctx.font = (me ? '900 12px' : '700 11px') + ' "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    const w = ctx.measureText(text).width + 30;
+    ctx.fillStyle = me ? 'rgba(196,87,47,.95)' : 'rgba(255,248,230,.92)'; ctx.strokeStyle = me ? '#ffd770' : col; ctx.lineWidth = 2;
+    rrect(-w/2, 34, w, 19, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = col === '#c4572f' ? '#7a2a12' : col; ctx.beginPath(); ctx.arc(-w/2 + 10, 43.5, 7.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(place, -w/2 + 10, 44);
+    ctx.fillStyle = me ? '#fff' : '#2b2118'; ctx.font = (me ? '900 12px' : '700 11px') + ' "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.fillText(text, 9, 44);
+  });
+}
+function drawRivals(){
+  const order = raceOrder();
+  for (const r of rivals){
+    const y = sy(r.d); if (y < -60 || y > LH + 60) continue;
+    drawBoatAt(r.x, y, r.a, r.sail, r.cd > 0 && Math.floor(r.cd*10) % 2 === 0 ? 0.5 : 1, 1, veh === 'moto' && (era !== 'modern' || r.d < PARK));
+    placeTag(r.x, y, order.findIndex(e => !e.me && e.name === r.name) + 1, r.name, r.sail, false);
+  }
+  if (state !== 'start' && mode === 'race') placeTag(b.x, sy(b.d), order.findIndex(e => e.me) + 1, '你', '#c4572f', true);
+}
+
+function drawProgress(){
+  const x = LAND ? 50 : LW - 14, top = LAND ? 110 : 90, bot = LAND ? 690 : 620;
+  ctx.strokeStyle = 'rgba(40,25,10,.55)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,240,200,.9)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+  const P = d => bot - clamp((d - ST.d0)/(ST.d1 - ST.d0), 0, 1)*(bot-top);
+  stageCPs().forEach(i => {
+    const cp = CPS[i], y = P(cp.d);
+    ctx.fillStyle = got[i] ? '#ffd770' : '#fff'; ctx.strokeStyle = '#6a3a10'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  });
+  ctx.fillStyle = '#222'; ctx.fillRect(x-6, top-3, 12, 4);
+  for (const r of rivals){
+    const ry = P(r.d);
+    ctx.fillStyle = r.sail; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, ry, 4.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  }
+  const by = P(b.d);
+  ctx.fillStyle = '#c4572f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, by-8); ctx.lineTo(x+6, by+5); ctx.lineTo(x-6, by+5); ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+
+function drawAhead(){
+  const i = CPS.findIndex((cp, k) => !got[k] && cp.d > b.d && inStage(cp.d));
+  if (i < 0) return;
+  const cp = CPS[i];
+  if (sy(cp.d) > 40 || cp.d - b.d > 1500) return;
+  const x = LAND ? clamp(cpX(cp), 80, LW - 110) : clamp(cpX(cp), 70, LW - 90);
+  const bob = Math.sin(performance.now()/180)*3;
+  ctx.font = '700 14px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const txt = (LAND ? '▶ ' : '▲ ') + '史料卡 ' + CARDS[cp.card].name;
+  const w = ctx.measureText(txt).width + 18;
+  const y = LAND ? 18 + w/2 : 78;
+  uprightText(x, y + bob, () => {
+    ctx.fillStyle = 'rgba(255,215,112,.95)'; ctx.strokeStyle = '#7a3b12'; ctx.lineWidth = 2;
+    rrect(-w/2, -13, w, 26, 13); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#5a2a08'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, 0, 1);
+  });
+}
+
+function draw(){
+  ctx.setTransform(cv.width / SW, 0, 0, cv.height / SH, 0, 0);
+  if (LAND) ctx.transform(0, 1, -1, 0, LH, 0);   // 直式世界轉成橫式：往上游 → 往右
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random()-0.5)*20*shake, (Math.random()-0.5)*20*shake);
+
+  ctx.fillStyle = '#7f9f5a'; ctx.fillRect(-10, -10, LW+20, LH+20);
+
+  // 陸地裝飾
+  const step = 70;
+  const dStart = Math.floor(dAt(LH+60)/step)*step, dEnd = dAt(-60);
+  for (let d = dStart; d < dEnd; d += step){
+    const i = Math.round(d/step);
+    for (const side of [-1, 1]){
+      for (let k=0; k<2; k++){
+        const r = rnd(i*13 + side*7 + k*31);
+        const x = cx(d) + side*(baseHalf(d) + 20 + r*150);
+        const y = sy(d) + rnd(i*3 + side + k*17)*50 - 25;
+        if (x < -20 || x > LW+20) continue;
+        if (townNear(d, side) && r < 0.85){
+          ctx.fillStyle = '#b5643c'; ctx.fillRect(x-9, y-7, 18, 14);
+          ctx.fillStyle = '#7d3b1f'; ctx.fillRect(x-10, y-8, 20, 5);
+        } else if (r < 0.55){
+          ctx.fillStyle = '#4f7a3e'; ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#6a9650'; ctx.beginPath(); ctx.arc(x-3, y-3, 6, 0, Math.PI*2); ctx.fill();
+        } else if (d > 4200 && d < 10500){   // 山腰的茶園
+          ctx.fillStyle = '#3f6a34';
+          for (let q = 0; q < 3; q++){ rrect(x - 20, y - 10 + q*8, 40, 6, 3); ctx.fill(); }
+        } else {                              // 竹叢
+          ctx.strokeStyle = '#5f8a3a'; ctx.lineWidth = 2.5;
+          for (let q = -2; q <= 2; q++){ ctx.beginPath(); ctx.moveTo(x + q*3, y + 10); ctx.quadraticCurveTo(x + q*5, y - 4, x + q*9, y - 14); ctx.stroke(); }
+        }
+      }
+    }
+  }
+
+  // 山路：路肩與路面
+  riverPath(d => baseHalf(d) + 10); ctx.fillStyle = '#8e7a52'; ctx.fill();
+  riverPath(half);
+  const g = ctx.createLinearGradient(0, 0, LW, 0);
+  g.addColorStop(0, '#c8b386'); g.addColorStop(0.5, '#dccaa0'); g.addColorStop(1, '#c8b386');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(110,85,50,.55)'; ctx.lineWidth = 2; ctx.stroke();
+
+  // 路面的小石子
+  ctx.fillStyle = 'rgba(120,95,60,.35)';
+  const rs = 45;
+  for (let d = Math.floor(dAt(LH+20)/rs)*rs; d < dAt(-20); d += rs){
+    const i = Math.round(d/rs);
+    for (let j=0; j<4; j++){
+      const x = cx(d) + (rnd(i*9 + j*5)*2 - 1)*0.85*half(d);
+      const y = sy(d) + j*11;
+      ctx.beginPath(); ctx.arc(x, y, 1.6 + rnd(i*3 + j)*1.6, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  // 路燈（現代篇）
+  if (ERAS[era].night) lamps((lx, ly) => {
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(lx + 3, ly + 3, 5, 4, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#4a4a4a'; ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI*2); ctx.fill();
+  });
+  // 下山的車子
+  for (const c of CARS){
+    const cd = carD(c), y = sy(cd); if (y < -60 || y > LH + 60) continue;
+    const x = carX(c, cd);
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; rrect(-13, -22, 32, 52, 7); ctx.fill();
+    ctx.fillStyle = c.col; rrect(-15, -26, 30, 52, 7); ctx.fill();
+    ctx.fillStyle = '#2b3a4a'; rrect(-11, 6, 22, 11, 3); ctx.fill(); rrect(-11, -19, 22, 8, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; rrect(-10, -9, 20, 13, 3); ctx.fill();
+    ctx.fillStyle = '#fff6c0'; ctx.beginPath(); ctx.arc(-9, 24, 3, 0, Math.PI*2); ctx.arc(9, 24, 3, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#e0302a'; ctx.fillRect(-12, -27, 6, 3); ctx.fillRect(6, -27, 6, 3);
+    ctx.restore();
+  }
+  // 陡坡石階
+  for (const z of RAPIDS){
+    if (sy(z[0]) < -40 || sy(z[1]) > LH + 40) continue;
+    for (let d = z[0]; d < z[1]; d += 24){
+      const y = sy(d); if (y < -20 || y > LH + 20) continue;
+      const l0 = cx(d) - half(d), r0 = cx(d) + half(d);
+      ctx.fillStyle = 'rgba(150,140,125,.55)'; ctx.fillRect(l0, y - 10, r0 - l0, 10);
+      ctx.fillStyle = 'rgba(80,65,45,.55)'; ctx.fillRect(l0, y, r0 - l0, 3);
+    }
+    const ly = sy(z[0] + 60);
+    if (ly > -20 && ly < LH + 20) label('⚠ 陡坡石階', cx(z[0] + 60) - baseHalf(z[0] + 60) - 40, ly);
+  }
+  // 涼亭（補體力）
+  for (const D of DROPS){
+    const y = sy(D); if (y < -60 || y > LH + 60) continue;
+    const l0 = cx(D) - half(D), r0 = cx(D) + half(D);
+    ctx.strokeStyle = 'rgba(255,240,170,.9)'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
+    ctx.beginPath(); ctx.moveTo(l0, y); ctx.lineTo(r0, y); ctx.stroke(); ctx.setLineDash([]);
+    const px = clamp(r0 + 38, 40, LW - 40);
+    uprightText(px, y, () => {
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-22, 14, 46, 6);
+      ctx.fillStyle = '#8b3a1a'; ctx.fillRect(-18, -4, 4, 20); ctx.fillRect(14, -4, 4, 20);
+      ctx.fillStyle = '#c8662e'; ctx.beginPath(); ctx.moveTo(-26, -2); ctx.lineTo(0, -18); ctx.lineTo(26, -2); ctx.closePath(); ctx.fill();
+    });
+    label('涼亭・補' + VEH.bar, px, y, false, 34);
+  }
+  if (TIDE.d0 < WL && sy(TIDE.d0) > -20 && sy(TIDE.d0) < LH + 20) label('🌫 起霧區', cx(TIDE.d0) + baseHalf(TIDE.d0) + 44, sy(TIDE.d0));
+
+  // 岩石、沙洲
+  for (const s of SANDS){
+    const y = sy(s.d); if (y < -70 || y > LH+70) continue;
+    if (s.kind === 'cone'){
+      const gm = sandGeom(s);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(gm.x + 3, y + 4, gm.r, gm.r*0.9, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#e8631a'; ctx.beginPath(); ctx.arc(gm.x, y, gm.r, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gm.x, y, gm.r*0.6, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = '#ff9a4a'; ctx.beginPath(); ctx.arc(gm.x, y, gm.r*0.25, 0, Math.PI*2); ctx.fill();
+      continue;
+    }
+    if (s.rock){
+      const gm = sandGeom(s);
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(gm.x + 3, y + 4, gm.r, gm.r*0.85, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#7d7a72'; ctx.beginPath(); ctx.ellipse(gm.x, y, gm.r, gm.r*0.85, 0.3, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#a19d93'; ctx.beginPath(); ctx.ellipse(gm.x - gm.r*0.25, y - gm.r*0.25, gm.r*0.5, gm.r*0.35, 0.3, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(gm.x, y, gm.r + 4, Math.PI*0.15, Math.PI*0.85); ctx.stroke();
+      continue;
+    }
+    const gm = sandGeom(s);   // 樹叢
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(gm.x + 3, y + 4, gm.r, gm.r*0.9, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#3f6a30';
+    for (let k = 0; k < 5; k++){ const a0 = k*1.26 + s.d; ctx.beginPath(); ctx.arc(gm.x + Math.cos(a0)*gm.r*0.45, y + Math.sin(a0)*gm.r*0.45, gm.r*0.6, 0, Math.PI*2); ctx.fill(); }
+    ctx.fillStyle = '#5a8a44'; ctx.beginPath(); ctx.arc(gm.x - gm.r*0.2, y - gm.r*0.25, gm.r*0.45, 0, Math.PI*2); ctx.fill();
+  }
+  // 下山的挑夫（左右走動）
+  for (const lg of LOGS){
+    const y = sy(lg.d); if (y < -60 || y > LH+60) continue;
+    const gm = logGeom(lg, T);
+    ctx.save(); ctx.translate(gm.x, y); ctx.rotate(-gm.ang);
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(3, 5, lg.hl, 8, 0, 0, Math.PI*2); ctx.fill();
+    if (lg.kind === 'dog'){
+      const wag = Math.sin(T*14 + lg.d)*0.5;
+      ctx.fillStyle = '#9a6a3a'; ctx.beginPath(); ctx.ellipse(-2, 0, 13, 7, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(12, -1, 6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#6b4a2b'; ctx.beginPath(); ctx.ellipse(13, -6, 3, 2, 0.4, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.ellipse(13, 4, 3, 2, -0.4, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#9a6a3a'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-20, wag*8); ctx.stroke();
+      ctx.fillStyle = '#fff6c0'; ctx.beginPath(); ctx.arc(16, -3, 1.2, 0, Math.PI*2); ctx.arc(16, 1, 1.2, 0, Math.PI*2); ctx.fill();
+      ctx.restore(); continue;
+    }
+    if (lg.kind === 'hiker' || lg.kind === 'crowd'){
+      const ppl = lg.kind === 'crowd' ? [-lg.hl + 9, 0, lg.hl - 9] : [-lg.hl + 10, lg.hl - 10];
+      const cols = ['#4f6a8a', '#8a4a6a', '#3f8a4a', '#c4572f'];
+      ppl.forEach((px, k) => {
+        ctx.fillStyle = cols[(k + Math.round(lg.d)) % 4]; ctx.beginPath(); ctx.ellipse(px, 2, 9, 6, 0, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = lg.kind === 'hiker' ? '#3b3b3b' : '#2b2118'; ctx.beginPath(); ctx.arc(px, 0, 6, 0, Math.PI*2); ctx.fill();
+        if (lg.kind === 'hiker'){ ctx.fillStyle = '#c62f22'; rrect(px - 5, 4, 10, 6, 2); ctx.fill(); }
+        else { ctx.strokeStyle = '#8b3a1a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(px + 6, 2); ctx.lineTo(px + 6, -12); ctx.stroke();
+               ctx.fillStyle = '#ff7a3a'; ctx.beginPath(); ctx.arc(px + 6, -12, 1.8, 0, Math.PI*2); ctx.fill(); }
+      });
+      ctx.restore(); continue;
+    }
+    ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-lg.hl + 6, 0); ctx.lineTo(lg.hl - 6, 0); ctx.stroke();
+    for (const ex of [-lg.hl + 8, lg.hl - 8]){
+      ctx.fillStyle = '#b8955a'; ctx.beginPath(); ctx.arc(ex, 0, 9, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.arc(ex, 0, 5, 0, Math.PI*2); ctx.fill();   // 籃子裡的煤
+    }
+    ctx.fillStyle = '#4f6a8a'; ctx.beginPath(); ctx.ellipse(0, 2, 9, 6, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#d9b26a'; ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#8b6a3a'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+
+  // 柴枝
+  for (const rf of rafts){
+    const y = sy(rf.d); if (y < -40 || y > LH + 40) continue;
+    ctx.save(); ctx.translate(rf.x, y); ctx.globalAlpha = Math.min(1, rf.life/0.6);
+    if (era === 'modern'){
+      for (const px of [-22, 0, 22]){ ctx.fillStyle = '#e8631a'; ctx.beginPath(); ctx.arc(px, 0, 10, 0, Math.PI*2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(px, 0, 6, 0, Math.PI*2); ctx.stroke(); }
+      ctx.restore(); continue;
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(-32, -8, 68, 20);
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 6; k++){ ctx.strokeStyle = k % 2 ? '#7a5530' : '#9a7040'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-32, -8 + k*3.5 + (k%2)*2); ctx.lineTo(32, -6 + k*3.2); ctx.stroke(); }
+    ctx.strokeStyle = '#c9b06a'; ctx.lineWidth = 2;
+    for (const xx of [-14, 14]){ ctx.beginPath(); ctx.moveTo(xx, -12); ctx.lineTo(xx, 14); ctx.stroke(); }
+    ctx.restore();
+  }
+  // 道具木箱
+  BOXES.forEach((o, i) => {
+    if (boxGot[i]) return;
+    const y = sy(o.d) + Math.sin(T*3 + o.d)*3; if (y < -40 || y > LH + 40) return;
+    const x = boxX(o);
+    const glow = 0.5 + 0.5*Math.sin(performance.now()/180 + o.d);
+    ctx.fillStyle = 'rgba(255,230,120,' + (0.25 + 0.2*glow) + ')'; ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI*2); ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(T*2 + o.d)*0.15);
+    ctx.fillStyle = '#9a6a3a'; ctx.strokeStyle = '#5a3519'; ctx.lineWidth = 2;
+    rrect(-13, -13, 26, 26, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(13, -4); ctx.moveTo(-13, 5); ctx.lineTo(13, 5); ctx.stroke();
+    uprightText(0, 0, () => {
+      ctx.fillStyle = '#ffd770'; ctx.strokeStyle = '#5a2a08'; ctx.lineWidth = 3;
+      ctx.font = '900 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.strokeText('?', 0, 1); ctx.fillText('?', 0, 1);
+    });
+    ctx.restore();
+  });
+  // 貨物：樟腦箱、茶簍
+  CARGOS.forEach((o, i) => {
+    if (cargoGot[i]) return;
+    const y = sy(o.d) + Math.sin(T*2.5 + o.d)*3; if (y < -40 || y > LH + 40) return;
+    const x = boxX(o);
+    ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI*2); ctx.fill();
+    uprightText(x, y, () => {
+      if (o.kind === 'fruit'){     // 水果籃
+        ctx.fillStyle = '#a8703f'; rrect(-12, -2, 24, 12, 3); ctx.fill();
+        ctx.fillStyle = '#ff9a1a'; for (const [px, py] of [[-6, -3], [3, -4], [8, 0], [-1, 1]]){ ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2); ctx.fill(); }
+        ctx.fillStyle = '#c62f22'; ctx.beginPath(); ctx.arc(-3, -7, 4, 0, Math.PI*2); ctx.fill();
+      } else if (o.kind === 'mochi'){   // 麻糬
+        ctx.fillStyle = '#e8d3a5'; rrect(-13, -9, 26, 18, 3); ctx.fill();
+        ctx.fillStyle = '#fffaf0'; for (const [px, py] of [[-6, -3], [5, -3], [-6, 4], [5, 4]]){ ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI*2); ctx.fill(); }
+        ctx.fillStyle = '#f2a0a8'; ctx.beginPath(); ctx.arc(5, -3, 1.5, 0, Math.PI*2); ctx.fill();
+      } else if (o.kind === 'incense'){   // 一束香
+        ctx.strokeStyle = '#8b3a1a'; ctx.lineWidth = 1.5;
+        for (let k = -4; k <= 4; k += 2){ ctx.beginPath(); ctx.moveTo(k, 8); ctx.lineTo(k*1.6, -14); ctx.stroke(); }
+        ctx.fillStyle = '#c62f22'; ctx.strokeStyle = '#ffd770'; ctx.lineWidth = 1.5; rrect(-8, -2, 16, 14, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffd770'; ctx.font = '900 9px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('香', 0, 5);
+      } else {                     // 發粿
+        ctx.fillStyle = '#f2a0a8'; ctx.beginPath(); ctx.ellipse(0, 2, 12, 9, 0, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#f7c2c8';
+        for (const a0 of [0, 2.1, 4.2]){ ctx.beginPath(); ctx.arc(Math.cos(a0)*4, -2 + Math.sin(a0)*3, 5, 0, Math.PI*2); ctx.fill(); }
+        ctx.fillStyle = '#c62f22'; ctx.beginPath(); ctx.arc(0, -1, 2, 0, Math.PI*2); ctx.fill();
+      }
+    });
+  });
+
+  // 平安符
+  CHARMS.forEach((ch, i) => {
+    if (charmGot[i]) return;
+    const y = sy(ch.d) + Math.sin(T*3 + ch.d)*3; if (y < -40 || y > LH+40) return;
+    const x = charmX(ch);
+    const glow = 0.5 + 0.5*Math.sin(performance.now()/200 + ch.d);
+    ctx.fillStyle = 'rgba(255,90,60,' + (0.18 + 0.15*glow) + ')';
+    ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI*2); ctx.fill();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(T*2 + ch.d)*0.2);
+    ctx.fillStyle = '#c62f22'; ctx.strokeStyle = '#ffd770'; ctx.lineWidth = 2;
+    rrect(-11, -13, 22, 27, 4); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#ffd770'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(0, -19); ctx.stroke();
+    ctx.fillStyle = '#ffd770'; ctx.font = '900 14px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (LAND) ctx.rotate(-Math.PI/2); ctx.fillText('符', 0, 1);
+    ctx.restore();
+  });
+
+  // 碼頭與史料卡
+  const now = performance.now()/1000;
+  const cardLabels = [];
+  CPS.forEach((cp, i) => {
+    const y = sy(cp.d); if (y < -200 || y > LH+80) return;
+    const x = cpX(cp), side = Math.sign(cp.off);
+    const edge = cx(cp.d) + side*half(cp.d);
+    ctx.fillStyle = '#7a4a2a';
+    ctx.fillRect(Math.min(edge, x + side*10), y - 6, Math.abs(edge - x) - 10 + 14, 12);
+    ctx.fillStyle = '#5a3519';
+    for (let px = Math.min(edge, x + side*10); px < Math.max(edge, x + side*10); px += 10) ctx.fillRect(px, y - 6, 2, 12);
+    if (cp.bld){
+      const bx = bldX(cp.d, side);
+      ctx.fillStyle = '#7a4a2a'; ctx.fillRect(Math.min(edge, bx), y - 4, Math.abs(bx - edge), 8);   // 碼頭連到建築的步道
+      uprightText(bx, y, () => { ctx.scale(1.15, 1.15); drawBuilding(cp.bld, cp.sign); });
+    }
+    if (got[i]){
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '700 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      uprightText(x, y, () => ctx.fillText('✓', 0, 0));
+      return;
+    }
+    // 光柱
+    const gb = ctx.createLinearGradient(0, y - 190, 0, y);
+    gb.addColorStop(0, 'rgba(255,225,130,0)'); gb.addColorStop(1, 'rgba(255,225,130,.6)');
+    ctx.fillStyle = gb; ctx.fillRect(x - 24, y - 190, 48, 190);
+    // 旋轉光芒
+    ctx.save(); ctx.translate(x, y); ctx.rotate(now*0.9);
+    ctx.fillStyle = 'rgba(255,215,90,.4)';
+    for (let k=0; k<10; k++){ const a0 = k*Math.PI/5; ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, 56, a0, a0 + 0.22); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    const rg = ctx.createRadialGradient(x, y, 4, x, y, 40);
+    rg.addColorStop(0, 'rgba(255,240,180,.95)'); rg.addColorStop(1, 'rgba(255,215,90,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, 40, 0, Math.PI*2); ctx.fill();
+    // 卡片本體（上下漂浮）
+    const by = y + Math.sin(now*3 + i)*5;
+    ctx.save(); ctx.translate(x, by); ctx.rotate(Math.sin(now*2 + i)*0.1);
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; rrect(-16, -20, 36, 46, 5); ctx.fill();
+    ctx.fillStyle = '#fbf1d3'; ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 3;
+    rrect(-19, -25, 38, 48, 5); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-11, -14); ctx.lineTo(11, -14); ctx.moveTo(-11, -5); ctx.lineTo(11, -5); ctx.moveTo(-11, 4); ctx.lineTo(4, 4); ctx.stroke();
+    ctx.fillStyle = '#c62f22'; ctx.fillRect(3, 9, 10, 10);
+    ctx.restore();
+    // 閃光
+    for (let k=0; k<4; k++){
+      const a0 = now*1.6 + k*Math.PI/2, rr = 36 + Math.sin(now*4 + k)*6;
+      const sx = x + Math.cos(a0)*rr, sy2 = by + Math.sin(a0)*rr;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.6 + 0.4*Math.sin(now*6 + k)) + ')';
+      ctx.beginPath(); ctx.moveTo(sx, sy2-6); ctx.lineTo(sx+2, sy2); ctx.lineTo(sx, sy2+6); ctx.lineTo(sx-2, sy2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sx-6, sy2); ctx.lineTo(sx, sy2+2); ctx.lineTo(sx+6, sy2); ctx.lineTo(sx, sy2-2); ctx.closePath(); ctx.fill();
+    }
+    cardLabels.push(['史料卡・' + CARDS[cp.card].name, x, by - 50]);
+  });
+
+  // 說書人
+  CPS.forEach((cp, i) => {
+    const n = NPCS[cp.card], nd = cp.d + 85, side = Math.sign(cp.off);   // 站在建築上游一點
+    const y = sy(nd); if (y < -60 || y > LH+60) return;
+    const x = clamp(cx(nd) + side*(baseHalf(nd) + 26), 34, LW - (LAND ? 50 : 80));
+    const done = npcDone[i];
+    uprightText(x, y, () => {
+      if (state === 'talk' && talkNpc === i){
+        const pr = 30 + Math.sin(performance.now()/200)*4;
+        ctx.strokeStyle = 'rgba(255,215,112,.9)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -4, pr, 0, Math.PI*2); ctx.stroke();
+      }
+      ctx.scale(1.7, 1.7);
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 16, 14, 5, 0, 0, Math.PI*2); ctx.fill();
+      const col = { boatman:'#5b6b7a', granny:'#8a4a6a', merchant:'#7a3b12', tea:'#4f7a3e', fisher:'#3d6f8f', tudigong:'#f0c42c', miner:'#4a4a4a', farmer:'#6a8a3e' }[n.look];
+      ctx.fillStyle = col; rrect(-9, -4, 18, 20, 5); ctx.fill();
+      ctx.fillStyle = '#f2c79a'; ctx.beginPath(); ctx.arc(0, -10, 7, 0, Math.PI*2); ctx.fill();
+      if (n.look === 'tudigong'){
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-5, -8); ctx.quadraticCurveTo(0, 6, 5, -8); ctx.fill();   // 白鬍子
+        ctx.fillStyle = '#e8b830'; ctx.beginPath(); ctx.moveTo(-9, -13); ctx.quadraticCurveTo(0, -24, 9, -13); ctx.fill();
+        ctx.fillStyle = '#d9302a'; ctx.beginPath(); ctx.arc(0, -17, 1.8, 0, Math.PI*2); ctx.fill();
+      } else {
+        ctx.fillStyle = n.look === 'miner' ? '#6a6a6a' : '#d9b26a'; ctx.beginPath(); ctx.moveTo(-12, -12); ctx.lineTo(0, -21); ctx.lineTo(12, -12); ctx.closePath(); ctx.fill();
+      }
+      if (!done && !(state === 'talk' && talkNpc === i)){
+        const bob = Math.sin(performance.now()/250 + i)*2;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 2;
+        rrect(8, -44 + bob, 34, 22, 8); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(14, -23 + bob); ctx.lineTo(10, -15 + bob); ctx.lineTo(20, -23 + bob); ctx.fill();
+        ctx.fillStyle = '#8b5a2b';
+        for (let k = 0; k < 3; k++){ ctx.beginPath(); ctx.arc(17 + k*8, -33 + bob, 2.2, 0, Math.PI*2); ctx.fill(); }
+      }
+    });
+  });
+
+  drawSummit();
+  // 起點、終點的景物
+  for (const sc of SCENES){
+    const y = sy(sc.d); if (y < -90 || y > LH+90) continue;
+    uprightText(bldX(sc.d, sc.side), y, () => { ctx.scale(1.25, 1.25); drawScene(sc.type, sc.text); });
+  }
+  // 起點線（彩旗）
+  const sd0 = ST.d0 + 150, sty = sy(sd0);
+  if (sty > -20 && sty < LH+20){
+    const l0 = cx(sd0) - baseHalf(sd0), r0 = cx(sd0) + baseHalf(sd0);
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(l0, sty); ctx.lineTo(r0, sty); ctx.stroke();
+    for (let x = l0 + 10, k = 0; x < r0 - 5; x += 22, k++){
+      ctx.fillStyle = ['#c62f22','#ffd770','#2f6fa8','#4f8a3e'][k % 4];
+      ctx.beginPath(); ctx.moveTo(x, sty); ctx.lineTo(x + 6, sty + 10); ctx.lineTo(x + 12, sty); ctx.closePath(); ctx.fill();
+    }
+  }
+  // 終點線
+  // 全程模式：中游、下游的分段標示
+  if (stageId === 'all'){
+    for (const [bd, txt] of [[5000, '進入山腰'], [10000, '進入山頂段']]){
+      const yy = sy(bd); if (yy < -30 || yy > LH + 30) continue;
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+      ctx.beginPath(); ctx.moveTo(cx(bd) - baseHalf(bd), yy); ctx.lineTo(cx(bd) + baseHalf(bd), yy); ctx.stroke(); ctx.setLineDash([]);
+      uprightText(cx(bd), yy - 20, () => {
+        ctx.fillStyle = '#4f7a3e'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        rrect(-52, -13, 104, 26, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '900 14px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 0, 1);
+      });
+    }
+  }
+  const L = ST.d1;
+  const fy = sy(L);
+  if (fy > -20 && fy < LH+20){
+    const left = cx(L) - baseHalf(L), right = cx(L) + baseHalf(L);
+    for (let x = left, k = 0; x < right; x += 14, k++){
+      ctx.fillStyle = k%2 ? '#fff' : '#222'; ctx.fillRect(x, fy - 7, 14, 7);
+      ctx.fillStyle = k%2 ? '#222' : '#fff'; ctx.fillRect(x, fy, 14, 7);
+    }
+    uprightText(cx(L), fy - 26, () => {
+      ctx.fillStyle = '#c62f22'; ctx.strokeStyle = '#ffd770'; ctx.lineWidth = 2;
+      rrect(-62, -15, 124, 30, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffd770'; ctx.font = '900 17px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('終點・' + ST.to, 0, 1);
+    });
+  }
+
+  drawNight();
+  for (const tw of TOWNS){
+    const y = sy(tw.d); if (y < -30 || y > LH+30) continue;
+    if (tw.b) label(tw.name, bldX(tw.d, tw.side), y, false, 48);
+    else label(tw.name, cx(tw.d) + tw.side*(baseHalf(tw.d) + 60), y);
+  }
+  for (const cl of cardLabels) label(cl[0], cl[1], cl[2], true);
+
+  for (const p of parts){
+    const y = sy(p.d);
+    ctx.fillStyle = p.gold ? 'rgba(255,210,80,' + p.life + ')' : p.red ? 'rgba(230,70,50,' + p.life + ')' : p.splash ? 'rgba(250,245,230,' + p.life + ')' : 'rgba(160,130,90,' + (p.life*0.6) + ')';
+    ctx.beginPath(); ctx.arc(p.x, y, p.gold || p.splash || p.red ? 4 : 3 + (0.8 - p.life)*7, 0, Math.PI*2); ctx.fill();
+  }
+
+  if (state !== 'start'){ drawRivals(); drawBoat(); }
+  if ((state === 'play' || state === 'talk') && tideOn(b.d)){
+    const fg = ctx.createLinearGradient(0, 0, 0, LH*0.66);
+    fg.addColorStop(0, 'rgba(236,238,236,.97)'); fg.addColorStop(0.7, 'rgba(236,238,236,.9)'); fg.addColorStop(1, 'rgba(236,238,236,0)');
+    ctx.fillStyle = fg; ctx.fillRect(-10, -10, LW + 20, LH*0.66 + 10);
+  }
+  ctx.restore();
+  if (state === 'play' || state === 'count'){ drawProgress(); drawAhead(); }
+
+  if (state === 'start') cam += 0.6;
+}
+
+/* ========== 現代篇：夜晚與路燈 ========== */
+const LAMP = 470;
+function lamps(fn){
+  for (let d = Math.floor(dAt(LH + 80)/LAMP)*LAMP; d < dAt(-80); d += LAMP){
+    if (d < 0) continue;
+    const k = Math.round(d/LAMP), side = k % 2 ? 1 : -1;
+    fn(cx(d) + side*(half(d) + 12), sy(d), d);
+  }
+}
+const nightCv = document.createElement('canvas'); nightCv.width = LW; nightCv.height = LH;
+const nctx = nightCv.getContext('2d');
+function drawNight(){
+  if (!ERAS[era].night) return;
+  const refD = state === 'start' ? cam : b.d;
+  const a = 0.5 + 0.3*clamp(refD/WL, 0, 1);
+  nctx.globalCompositeOperation = 'source-over'; nctx.clearRect(0, 0, LW, LH);
+  nctx.fillStyle = 'rgba(8,12,34,' + a + ')'; nctx.fillRect(0, 0, LW, LH);
+  nctx.globalCompositeOperation = 'destination-out';
+  const hole = (x, y, r, k) => {
+    const g = nctx.createRadialGradient(x, y, r*0.15, x, y, r);
+    g.addColorStop(0, 'rgba(0,0,0,' + (k || 1) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    nctx.fillStyle = g; nctx.beginPath(); nctx.arc(x, y, r, 0, Math.PI*2); nctx.fill();
+  };
+  if (state !== 'start'){
+    const py = sy(b.d);
+    hole(b.x, py - 20, 150);
+    if (ride === 'moto') hole(b.x + Math.sin(b.a)*110, py - Math.cos(b.a)*110 - 20, 120, 0.9);   // 機車大燈
+  }
+  lamps((lx, ly) => hole(lx, ly, 125, 0.9));
+  for (const c of CARS){ const cd = carD(c), y = sy(cd); if (y > -120 && y < LH + 120) hole(carX(c, cd), y + 55, 85, 0.85); }
+  CPS.forEach((cp, i) => { const y = sy(cp.d); if (y > -160 && y < LH + 160) hole(cpX(cp), y, got[i] ? 70 : 110, 0.85); });
+  const yB = sy(WL + 110);
+  if (yB > -200 && yB < LH + 520){ const x0 = clamp(cx(WL + 300), 170, LW - 170); hole(x0, yB - 230, 270); hole(x0, yB, 210); }
+  nctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(nightCv, 0, 0, LW, LH);
+  // 路燈的燈頭
+  lamps((lx, ly) => {
+    const g = ctx.createRadialGradient(lx, ly, 1, lx, ly, 26);
+    g.addColorStop(0, 'rgba(255,240,180,.95)'); g.addColorStop(1, 'rgba(255,220,120,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, ly, 26, 0, Math.PI*2); ctx.fill();
+  });
+  // 抵達後：遠方的台北夜景
+  if (state === 'arrive' || state === 'mint'){
+    const k = clamp((cam - WL)/200, 0, 1); if (k <= 0) return;
+    ctx.save(); ctx.globalAlpha = k;
+    const sk = ctx.createLinearGradient(0, 0, 0, 230);
+    sk.addColorStop(0, '#0a1030'); sk.addColorStop(0.75, '#1a2350'); sk.addColorStop(1, 'rgba(26,35,80,0)');
+    ctx.fillStyle = sk; ctx.fillRect(-10, -10, LW + 20, 240);
+    for (let i = 0; i < 140; i++){
+      const x = rnd(i*7 + 1)*LW, y = 120 + rnd(i*13 + 2)*80;
+      ctx.fillStyle = ['#ffd770', '#fff3c0', '#ff9a5a', '#a8d8ff'][i % 4];
+      ctx.globalAlpha = k*(0.5 + 0.5*Math.sin(T*3 + i));
+      ctx.fillRect(x, y, 2, 2);
+    }
+    ctx.globalAlpha = k;
+    const tx = LW*0.68;   // 遠方的摩天大樓
+    ctx.fillStyle = '#3a4a78';
+    for (let s2 = 0; s2 < 8; s2++){ const w = 18 - s2*0.6; ctx.fillRect(tx - w/2, 190 - s2*13, w, 12); }
+    ctx.fillRect(tx - 1.5, 70, 3, 18);
+    ctx.fillStyle = '#ffd770'; ctx.beginPath(); ctx.arc(tx, 68, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff3cf'; ctx.font = '700 14px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('台北盆地的夜景', LW/2, 40);
+    ctx.restore();
+  }
+}
+
+/* ========== 主迴圈 ========== */
+let last = performance.now();
+var lastBeep = 4;
+function loop(now){
+  const dt = Math.min(0.05, (now - last)/1000); last = now;
+  if (state === 'count'){
+    T += dt;  // 倒數時漂流木照樣漂
+    countT -= dt;
+    const c = $('count');
+    if (countT > 0){
+      const nC = Math.ceil(countT);
+      if (nC !== lastBeep){ lastBeep = nC; Sound.play('beep'); Voice.say(['', '一', '二', '三'][nC] || '', { pri:1, rate:1.2 }); }
+      c.textContent = nC; c.className = '';
+    }
+    else { c.textContent = '出發！'; c.className = 'small'; state = 'play'; countHide = 0.7; Sound.play('go'); Sound.startMusic(); Voice.say('出發！', { pri:1, rate:1.1 }); }
+  } else if (state === 'arrive' || state === 'mint'){
+    T += dt; cam += (WL + 240 - cam)*Math.min(1, 1.6*dt);
+  } else if (state === 'talk'){
+    tickTalk(dt);
+  } else if (state === 'play'){
+    if (countHide > 0){ countHide -= dt; if (countHide <= 0) $('count').style.display = 'none'; }
+    update(dt);
+  }
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>

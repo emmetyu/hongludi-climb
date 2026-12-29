@@ -1,0 +1,29 @@
+[繁體中文](README.md)
+
+# Hongludi Hill Climb (烘爐地登山賽)
+
+A browser racing game about climbing Hongludi hill in Zhonghe, New Taipei, to visit the Earth God (土地公) temple. Walk or ride a scooter, race other pilgrims to the top, and collect history cards on the way. The game itself is in Traditional Chinese only.
+
+- **Play**: https://emmetyu.github.io/hongludi-climb/play/
+- **About the game**: https://emmetyu.github.io/hongludi-climb/#en
+
+![Nanshan Fude Temple and the giant Earth God statue at the finish](docs/images/summit.webp)
+
+## What's in the game
+
+- Two eras: early pilgrims, and the modern era (night climb, the Earth God's birthday stage, and a lucky-coin mini game)
+- Walk or ride a scooter; in the modern era the two take different routes
+- 8 to 9 history cards per route, each with its sources; where sources disagree, the card lists every version
+- Race three computer pilgrims or climb alone against the clock, with a leaderboard on each device
+
+Play your phone in portrait. After you open the game online once, it also works offline.
+
+See the [changelog](CHANGELOG.md) (in Chinese) for what changed in each version.
+
+## License
+
+Made by emmetyu.
+
+Licensed under [CC BY-NC-SA 4.0 (Attribution-NonCommercial-ShareAlike)](https://creativecommons.org/licenses/by-nc-sa/4.0/). You may use, share and adapt the game for free, as long as you credit the author and don't use it commercially. If you share a changed version, say what you changed and use the same license. See [LICENSE](LICENSE) for the full terms.
+
+Place names, temple names and related content belong to their respective owners and are not covered by this license. The game is not affiliated with or licensed by Nanshan Fude Temple. All artwork is drawn in code; no photos are used.

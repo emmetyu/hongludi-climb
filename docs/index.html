@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>烘爐地登山賽</title>
+<meta name="description" content="從中和南勢角爬上烘爐地拜土地公的網頁競速遊戲，沿路收集史料卡。">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="play/icons/icon-192.png">
+<style>
+:root{--bg:#fff;--ink:#1f2a1a;--mute:#4f5f45;--tint:#f3efe0;--btn:#b5482a;--btnink:#fff;--foot:#24301f;--focus:#1d4ed8}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,figure,dl,dd{margin:0;padding:0}h2{font-size:clamp(27px,3.8vw,42px);line-height:1.32;font-weight:900;text-wrap:balance}h3{font-size:21px;line-height:1.45}
+p{max-width:37em;text-wrap:pretty}a{color:inherit;text-underline-offset:4px}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.hero{background:linear-gradient(#1c2a44,#2f4a3a 70%,#3f5f34);color:#fff;padding:20px max(5vw,18px) clamp(36px,5vw,64px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px clamp(20px,5vw,72px);align-items:end}.top img{height:clamp(170px,30vw,360px);width:auto;display:block}
+.hero h1{font-size:clamp(40px,8.4vw,104px);line-height:1.15;font-weight:900;margin-top:clamp(18px,3vw,40px)}.hero h1 span{display:block;font-size:.4em;color:#ffd770;margin-top:.15em}
+.band{padding:clamp(48px,7vw,92px) max(5vw,18px)}.in{max-width:1140px;margin:auto}.tint{background:var(--tint)}
+.head{display:grid;gap:12px;margin-bottom:clamp(24px,3.5vw,40px)}nav{display:flex;flex-wrap:wrap;gap:0 24px;font-size:16px}nav a{padding:10px 0;text-decoration:none}nav a:hover{text-decoration:underline}
+nav .lang{border:1px solid currentColor;padding:4px 14px;margin:6px 0;border-radius:6px}
+.lead{font-size:clamp(19px,2.1vw,24px);line-height:1.65;font-weight:600;margin-top:18px;max-width:29em}.go{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:center;margin-top:26px}
+.btn{display:inline-flex;align-items:center;min-height:56px;padding:0 34px;background:var(--btn);color:var(--btnink);font-size:21px;font-weight:800;text-decoration:none;border-radius:10px}.btn:hover{filter:brightness(1.08)}.ver{font-size:15px;margin-top:14px;opacity:.85}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+figure img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18)}figcaption{font-size:15px;margin-top:10px;color:var(--mute)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}.list{display:grid;gap:22px}.list dt{font-weight:800;font-size:20px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,52px)}.cols p{margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:8px}
+.tiles button{font:inherit;text-align:left;min-height:120px;padding:14px 16px;border:0;border-bottom:6px solid #7a2a14;border-radius:10px;background:var(--btn);color:#fff;cursor:pointer}
+.tiles button b{display:block;font-size:20px;line-height:1.4}.tiles button small{display:block;font-size:15px;margin-top:6px;opacity:.9}
+.tiles button[aria-pressed=true]{background:#fff;color:var(--ink);border-color:#d9a441;box-shadow:inset 0 0 0 2px #d9a441}
+footer{background:var(--foot);color:#fff;font-size:16px;padding:30px max(5vw,18px)}footer .in{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between}
+@media(max-width:820px){.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.split,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}.top img{height:150px;grid-row:1;margin-top:10px}.hero h1{margin-top:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#en{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+[lang=en]{line-height:1.65}[lang=en] h2{line-height:1.22}#en h1{font-size:clamp(38px,6.4vw,80px);line-height:1.06}#en h1 span{font-size:.5em;margin-top:.3em}
+</style>
+</head>
+<body>
+<div id="zh">
+<header class="hero"><div class="in"><nav aria-label="頁面導覽"><a href="#how">怎麼玩</a><a href="#eras">兩個篇章</a><a href="#facts">史料怎麼查</a><a href="#install">手機和電腦</a><a href="#license">授權</a><a class="lang" href="#en" lang="en" hreflang="en">English</a></nav>
+<div class="top"><div><h1>烘爐地登山賽<span>從南勢角爬上山拜土地公</span></h1>
+<p class="lead">走路或騎機車，跟其他香客比賽爬上中和烘爐地，沿路收集史料卡，聽土地公親自講古。</p>
+<div class="go"><a class="btn" href="play/">開始玩</a><a href="#how">先看怎麼玩</a></div>
+<p class="ver">v1.6 公開版，繁體中文，手機直式和電腦都能玩，不用安裝</p></div>
+<img width="250" height="512" src="images/tudigong.webp" alt="遊戲裡山頂的大土地公像"></div></div></header>
+<main>
+<section class="band"><div class="in"><div class="shots">
+<figure><img src="images/modern.webp" width="390" height="650" alt="現代篇的夜晚山路，路燈照亮路面" loading="lazy"><figcaption>現代篇：從捷運南勢角站出發，越爬天越黑</figcaption></figure>
+<figure><img src="images/talk.webp" width="390" height="650" alt="土地公出來講古的對話框" loading="lazy"><figcaption>拿到史料卡，土地公出來講古</figcaption></figure>
+<figure><img src="images/old.webp" width="390" height="650" alt="古早香客篇騎機車爬陡坡石階" loading="lazy"><figcaption>古早香客篇：騎機車硬衝石階</figcaption></figure>
+<figure><img src="images/summit.webp" width="390" height="650" alt="終點的南山福德宮和大土地公像" loading="lazy"><figcaption>終點：南山福德宮和大土地公</figcaption></figure>
+</div></div></section>
+
+<section class="band tint" id="how"><div class="in"><div class="split"><div><div class="head"><h2>一路往上爬</h2><p>上坡會一直把你往山下拉，按住快走或油門會消耗體力，什麼時候衝、什麼時候喘口氣，要自己決定。</p></div>
+<dl class="list"><div><dt>體力和陡坡</dt><dd>石階最耗體力，用完就得停下來休息。經過涼亭，體力直接回滿。</dd></div>
+<div><dt>史料卡和說書人</dt><dd>每拿到一張史料卡，就有人出來講古，有時是土地公本人。講古時時間會暫停。</dd></div>
+<div><dt>道具和供品</dt><dd>撿到竹箱會得到道具，沿路的供品帶到山頂可以加分，只是帶越多走越慢。</dd></div>
+<div><dt>跟香客比賽</dt><dd>可以跟三位電腦香客比誰先到，也可以一個人計時。每台裝置有自己的排行榜。</dd></div></dl></div>
+<figure><img src="images/start.webp" width="390" height="650" alt="遊戲開始畫面，可以選篇章、模式、方式、難度和路段" loading="lazy"><figcaption>開始前選篇章、步行或騎機車、難度和路段</figcaption></figure></div></div></section>
+
+<section class="band" id="eras"><div class="in"><div class="head"><h2>兩個篇章，同一座山</h2></div>
+<div class="cols">
+<div><h3>古早香客篇</h3><p>戰後初期，山上還只是一間小廟。香客挑著香和發粿一步步爬上山，路上會遇到礦工、種茶阿伯，還有下山的挑夫。</p></div>
+<div><h3>現代篇</h3><p>從捷運南勢角站出發，經過緬甸街。走路的人爬登山步道，騎機車的走 399 巷車道，到停車場再改用走的。整段都在晚上，登頂能看到台北盆地夜景。</p></div>
+<div><h3>二月初二特別關</h3><p>土地公生日這天山路交通管制，大家都用走的，整條路都是人潮。到了山頂還可以玩換錢母小遊戲。</p></div>
+</div></div></section>
+
+<section class="band tint" id="facts"><div class="in"><div class="head"><h2>同一件事，資料寫得不一樣</h2><p>遊戲裡的史料卡都標了出處。查資料時常常發現不同來源的年份對不上，遊戲沒有替你選邊，而是把各家說法都放上卡片。點一下看看：</p></div>
+<div class="tiles">
+<button type="button" aria-pressed="false" data-q="土地公廟什麼時候蓋的？" data-a="廟方資料寫乾隆元年（1736），也有報導寫乾隆四年（1739）。">
+<b>土地公廟什麼時候蓋的？</b><small>點一下看答案</small></button>
+<button type="button" aria-pressed="false" data-q="大土地公像哪一年完成？" data-a="有的寫民國 80 年動工、84 年完成，有的寫 1994 到 1996 年間建造。">
+<b>大土地公像哪一年完成？</b><small>點一下看答案</small></button>
+<button type="button" aria-pressed="false" data-q="財神殿哪一年落成？" data-a="有的寫 2010 年，有的寫民國 100 年（2011）。">
+<b>財神殿哪一年落成？</b><small>點一下看答案</small></button>
+<button type="button" aria-pressed="false" data-q="為什麼叫烘爐地？" data-a="三面環山、中間凹下去，形狀像煮飯燒水的小火爐「烘爐」。">
+<b>為什麼叫烘爐地？</b><small>點一下看答案</small></button>
+</div>
+<p style="margin-top:20px">目前的出處多是報導和廟方說法，正式用在教學前，建議再拿方志、廟誌或碑記核對。</p></div></section>
+
+<section class="band" id="install"><div class="in"><div class="head"><h2>手機和電腦</h2></div>
+<div class="cols">
+<div><h3>直接玩</h3><p>用瀏覽器打開「開始玩」的網址就能玩。手機請用直式。</p></div>
+<div><h3>加到主畫面</h3><p>iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 選單裡的「加到主畫面」。打開一次以後，沒網路也能玩。</p></div>
+<div><h3>語音和音效</h3><p>說書人的語音用的是裝置內建的語音合成，不同手機、瀏覽器的聲音會不一樣，有些裝置可能沒有中文語音。開始畫面可以分別關掉音效和語音。</p></div>
+</div></div></section>
+
+<section class="band tint" id="license"><div class="in"><div class="head"><h2>授權</h2>
+<p>製作人：emmetyu。遊戲為學術研究與教育用途製作，非營利，採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a>（姓名標示─非商業性─相同方式分享）授權。你可以免費使用、分享和修改，但要標示原作者、不能用於商業用途，改過的版本要沿用同樣的授權。</p>
+<p>遊戲中出現的地名、宮廟名稱及相關內容，權利屬於原單位，不在授權範圍內。本遊戲與南山福德宮沒有合作或授權關係。遊戲裡的圖都是程式畫的，沒有使用照片。</p>
+<p><a href="https://github.com/emmetyu/hongludi-climb">GitHub 原始碼</a></p></div></div></section>
+</main>
+<footer><div class="in"><span>© 2026 emmetyu　烘爐地登山賽 v1.6 公開版</span><span>CC BY-NC-SA 4.0</span></div></footer>
+</div>
+
+<div id="en" lang="en" hidden>
+<header class="hero"><div class="in"><nav aria-label="Page"><a href="#en-how">How to play</a><a href="#en-license">License</a><a class="lang" href="#" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></nav>
+<div class="top"><div><h1>Hongludi Hill Climb<span>烘爐地登山賽</span></h1>
+<p class="lead">Walk or ride a scooter up Hongludi hill in Zhonghe, New Taipei, race other pilgrims to the Earth God temple, and collect history cards on the way.</p>
+<div class="go"><a class="btn" href="play/">Play</a></div>
+<p class="ver">v1.6 public release. The game is in Traditional Chinese only. Works on phones (portrait) and computers.</p></div>
+<img width="250" height="512" src="images/tudigong.webp" alt="The giant Earth God statue at the summit in the game"></div></div></header>
+<main>
+<section class="band" id="en-how"><div class="in"><div class="head"><h2>How to play</h2></div>
+<div class="cols">
+<div><h3>Climb</h3><p>The slope keeps pulling you downhill. Holding the speed button uses stamina, and stone stairs use the most. Pavilions refill it.</p></div>
+<div><h3>Two eras</h3><p>The early pilgrims era (postwar, when the temple was still small) and the modern era (from Nanshijiao MRT station, at night). The modern era also has an Earth God's birthday stage and a lucky-coin mini game at the summit.</p></div>
+<div><h3>History cards</h3><p>Each card lists its sources. Where sources disagree on a date, the card shows every version instead of picking one.</p></div>
+</div></div></section>
+<section class="band tint" id="en-license"><div class="in"><div class="head"><h2>License</h2>
+<p>Made by emmetyu for research and education, non-commercial. Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Place names, temple names and related content belong to their owners and are not covered by this license. The game is not affiliated with or licensed by Nanshan Fude Temple. All artwork is drawn in code; no photos are used.</p>
+<p><a href="https://github.com/emmetyu/hongludi-climb">Source on GitHub</a></p></div></div></section>
+</main>
+<footer><div class="in"><span>© 2026 emmetyu · Hongludi Hill Climb v1.6</span><span>CC BY-NC-SA 4.0</span></div></footer>
+</div>
+<script>
+document.querySelectorAll('.tiles button').forEach(b=>b.addEventListener('click',()=>{
+  const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);
+  b.innerHTML=on?'<b>'+b.dataset.q+'</b><small>'+b.dataset.a+'</small>':'<b>'+b.dataset.q+'</b><small>點一下看答案</small>';
+}));
+function lang(){const en=location.hash.startsWith('#en');document.getElementById('en').hidden=!en;document.getElementById('zh').hidden=en;document.documentElement.lang=en?'en':'zh-Hant-TW';}
+addEventListener('hashchange',lang);lang();
+</script>
+</body>
+</html>
