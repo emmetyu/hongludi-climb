@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  烘爐地登山賽 v1.6 公開版
+  烘爐地登山賽 v1.7 公開版
   © 2026 emmetyu
   本遊戲為學術研究與教育用途製作，非營利，採 CC BY-NC-SA 4.0 授權（姓名標示─非商業性─相同方式分享）。遊戲中出現的地名、宮廟名稱及相關內容，權利皆屬原單位所有，不在授權範圍內；本遊戲與南山福德宮無合作或授權關係。
   史料卡的出處寫在各張卡上，不同資料說法不一的地方已在卡上註明。
@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>烘爐地登山賽 v1.6 公開版</title>
+<title>烘爐地登山賽 v1.7 公開版</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -234,7 +234,7 @@ table.rank tr.me td{background:#ffe7a8;font-weight:700}
     <div class="row2 toggles"><button class="linkbtn" id="muteStart" style="font-size:.85em;color:#8b5a2b;text-decoration:none">🔊 音效：開</button><button class="linkbtn" id="voiceStart" style="font-size:.85em;color:#8b5a2b;text-decoration:none">🗣 語音：開</button></div>
     <h3 id="rankStartTitle">排行榜</h3>
     <div id="rankStart"></div>
-    <p class="note">史料卡取自廟方資料與報導，說法不一的地方已在卡上註明，正式使用前請以方志核對。排行榜只存在這台裝置的瀏覽器裡。<br>⚖️ 本遊戲為學術研究與教育用途製作，非營利，採 CC BY-NC-SA 4.0 授權（姓名標示─非商業性─相同方式分享）。遊戲中出現的地名、宮廟名稱及相關內容，權利皆屬原單位所有，不在授權範圍內；本遊戲與南山福德宮無合作或授權關係。<br>© 2026 emmetyu　版本 v1.6 公開版</p>
+    <p class="note">史料卡取自廟方資料與報導，說法不一的地方已在卡上註明，正式使用前請以方志核對。排行榜只存在這台裝置的瀏覽器裡。<br>⚖️ 本遊戲為學術研究與教育用途製作，非營利，採 CC BY-NC-SA 4.0 授權（姓名標示─非商業性─相同方式分享）。遊戲中出現的地名、宮廟名稱及相關內容，權利皆屬原單位所有，不在授權範圍內；本遊戲與南山福德宮無合作或授權關係。<br>© 2026 emmetyu　版本 v1.7 公開版</p>
   </div></div>
 
   <div class="panel" id="rulesP"><div class="deck">
@@ -1073,7 +1073,7 @@ const RULES = [
   { tag:'補命', ill:SVG.charm + SVG.temple, title:'平安符和土地公保庇',
     html:'<p>撿到路上的紅色<b>平安符</b> +1 命。</p><p>拿到<b>石頭祠</b>、<b>福德宮</b>這兩張土地公廟的史料卡，也 +1 命。最多 {MAX} 條命。</p>' },
   { tag:'操作', ill:'<div class="keys"><div><span>↑</span></div><div><span>←</span><span>↓</span><span>→</span></div></div>', title:'怎麼上山',
-    html:'<p>← → 轉向、↑ 快走（機車是油門）、↓ 放慢。</p><p>手機平板用畫面下方的按鈕。準備好就出發吧！</p>' }
+    html:'<p><b>鍵盤</b>：← → 轉向、↑ 快走（機車是油門）、↓ 放慢、空白鍵用道具，講古時按空白鍵或 Enter 繼續。</p><p><b>手機平板</b>：直拿，左下 ◀ ▶ 轉向，右下「快走」「放慢」，中間圓鈕用道具，講古時點對話框繼續。</p>' }
 ];
 let ruleIdx = 0, ruleBusy = false;
 const RULES_M = [
@@ -1100,7 +1100,7 @@ const RULES_M = [
   { tag:'錢母', ill:SVG.coin, title:'終點換錢母',
     html:'<p>到了大土地公面前，可以去<b>聚寶盆換錢母</b>。</p><p>銅板會左右跑，對準聚寶盆按「投！」，換到越多分數越高。</p>' },
   { tag:'操作', ill:'<div class="keys"><div><span>↑</span></div><div><span>←</span><span>↓</span><span>→</span></div></div>', title:'怎麼上山',
-    html:'<p>← → 轉向、↑ 快走（機車是油門）、↓ 放慢。</p><p>手機平板用畫面下方的按鈕。準備好就出發吧！</p>' }
+    html:'<p><b>鍵盤</b>：← → 轉向、↑ 快走（機車是油門）、↓ 放慢、空白鍵用道具，講古時按空白鍵或 Enter 繼續。</p><p><b>手機平板</b>：直拿，左下 ◀ ▶ 轉向，右下「快走」「放慢」，中間圓鈕用道具，講古時點對話框繼續。</p>' }
 ];
 function activeRules(){ return (era === 'modern' ? RULES_M : RULES).filter(r => (!r.race || mode === 'race') && (!r.jan || stageId === 'jan')); }
 function renderRule(){

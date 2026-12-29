@@ -18,6 +18,17 @@ A browser racing game about climbing Hongludi hill in Zhonghe, New Taipei, to vi
 
 Play your phone in portrait. After you open the game online once, it also works offline.
 
+## Controls
+
+| Action | Keyboard | Phone / tablet |
+| --- | --- | --- |
+| Steer | `←` `→` | ◀ ▶ at bottom left |
+| Speed up | Hold `↑` | Hold 快走 (walking) or 油門 (scooter), bottom right |
+| Slow down | Hold `↓` | Hold 放慢 or 煞車, bottom right |
+| Use an item | Space | Round item button, bottom centre |
+| Continue a story | Space or `Enter` | Tap the dialogue box |
+| Throw a lucky coin | Space or `Enter` | Tap 投！ |
+
 See the [changelog](CHANGELOG.md) (in Chinese) for what changed in each version.
 
 ## License

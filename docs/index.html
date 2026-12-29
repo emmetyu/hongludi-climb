@@ -35,15 +35,20 @@ footer{background:var(--foot);color:#fff;font-size:16px;padding:30px max(5vw,18p
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #en{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 [lang=en]{line-height:1.65}[lang=en] h2{line-height:1.22}#en h1{font-size:clamp(38px,6.4vw,80px);line-height:1.06}#en h1 span{font-size:.5em;margin-top:.3em}
+table.keys{width:100%;border-collapse:collapse;font-size:17px}table.keys th,table.keys td{text-align:left;padding:12px 14px;border-bottom:1px solid #d8d0b8;vertical-align:top}
+table.keys thead th{background:#24301f;color:#fff;font-weight:800}table.keys tbody th{font-weight:800;white-space:nowrap}
+kbd{display:inline-block;min-width:1.9em;padding:1px 7px;border:1px solid #999;border-bottom-width:3px;border-radius:5px;background:#fff;font:inherit;font-size:15px;text-align:center}
+@media(max-width:620px){table.keys thead{display:none}table.keys tr{display:block;border-bottom:1px solid #d8d0b8;padding:10px 0}table.keys th,table.keys td{display:block;border:0;padding:2px 4px}table.keys td:nth-of-type(1):before{content:"電腦：";font-weight:700}table.keys td:nth-of-type(2):before{content:"手機：";font-weight:700}table.keys td[colspan]:before{content:""}}
+#en table.keys td:nth-of-type(1):before{content:"Keyboard: "}#en table.keys td:nth-of-type(2):before{content:"Phone: "}
 </style>
 </head>
 <body>
 <div id="zh">
-<header class="hero"><div class="in"><nav aria-label="頁面導覽"><a href="#how">怎麼玩</a><a href="#eras">兩個篇章</a><a href="#facts">史料怎麼查</a><a href="#install">手機和電腦</a><a href="#license">授權</a><a class="lang" href="#en" lang="en" hreflang="en">English</a></nav>
+<header class="hero"><div class="in"><nav aria-label="頁面導覽"><a href="#how">怎麼玩</a><a href="#keys">操作方式</a><a href="#eras">兩個篇章</a><a href="#facts">史料怎麼查</a><a href="#install">手機和電腦</a><a href="#license">授權</a><a class="lang" href="#en" lang="en" hreflang="en">English</a></nav>
 <div class="top"><div><h1>烘爐地登山賽<span>從南勢角爬上山拜土地公</span></h1>
 <p class="lead">走路或騎機車，跟其他香客比賽爬上中和烘爐地，沿路收集史料卡，聽土地公親自講古。</p>
 <div class="go"><a class="btn" href="play/">開始玩</a><a href="#how">先看怎麼玩</a></div>
-<p class="ver">v1.6 公開版，繁體中文，手機直式和電腦都能玩，不用安裝</p></div>
+<p class="ver">v1.7 公開版，繁體中文，手機直式和電腦都能玩，不用安裝</p></div>
 <img width="250" height="512" src="images/tudigong.webp" alt="遊戲裡山頂的大土地公像"></div></div></header>
 <main>
 <section class="band"><div class="in"><div class="shots">
@@ -60,14 +65,26 @@ footer{background:var(--foot);color:#fff;font-size:16px;padding:30px max(5vw,18p
 <div><dt>跟香客比賽</dt><dd>可以跟三位電腦香客比誰先到，也可以一個人計時。每台裝置有自己的排行榜。</dd></div></dl></div>
 <figure><img src="images/start.webp" width="390" height="650" alt="遊戲開始畫面，可以選篇章、模式、方式、難度和路段" loading="lazy"><figcaption>開始前選篇章、步行或騎機車、難度和路段</figcaption></figure></div></div></section>
 
-<section class="band" id="eras"><div class="in"><div class="head"><h2>兩個篇章，同一座山</h2></div>
+<section class="band" id="keys"><div class="in"><div class="head"><h2>操作方式</h2><p>電腦用鍵盤，手機平板用畫面上的按鈕。手機請直拿。</p></div>
+<table class="keys"><thead><tr><th scope="col">要做什麼</th><th scope="col">電腦鍵盤</th><th scope="col">手機、平板</th></tr></thead><tbody>
+<tr><th scope="row">往左、往右</th><td><kbd>←</kbd> <kbd>→</kbd></td><td>左下角 ◀ ▶</td></tr>
+<tr><th scope="row">快走（機車是油門）</th><td>按住 <kbd>↑</kbd></td><td>按住右下角「快走」（機車是「油門」）</td></tr>
+<tr><th scope="row">放慢（機車是煞車）</th><td>按住 <kbd>↓</kbd></td><td>按住右下角「放慢」（機車是「煞車」）</td></tr>
+<tr><th scope="row">用道具</th><td><kbd>空白鍵</kbd></td><td>點下方中間的圓形道具鈕</td></tr>
+<tr><th scope="row">聽完講古、繼續</th><td><kbd>空白鍵</kbd> 或 <kbd>Enter</kbd></td><td>點對話框或「繼續」</td></tr>
+<tr><th scope="row">規則說明翻頁</th><td><kbd>←</kbd> <kbd>→</kbd> 或 <kbd>Enter</kbd></td><td>點「下一張」，或按「跳過說明」</td></tr>
+<tr><th scope="row">換錢母時投銅板</th><td><kbd>空白鍵</kbd> 或 <kbd>Enter</kbd></td><td>點「投！」</td></tr>
+<tr><th scope="row">關掉音效或語音</th><td colspan="2">開始畫面的「音效」「語音」按鈕；遊戲中點右上角喇叭</td></tr>
+</tbody></table></div></section>
+
+<section class="band tint" id="eras"><div class="in"><div class="head"><h2>兩個篇章，同一座山</h2></div>
 <div class="cols">
 <div><h3>古早香客篇</h3><p>戰後初期，山上還只是一間小廟。香客挑著香和發粿一步步爬上山，路上會遇到礦工、種茶阿伯，還有下山的挑夫。</p></div>
 <div><h3>現代篇</h3><p>從捷運南勢角站出發，經過緬甸街。走路的人爬登山步道，騎機車的走 399 巷車道，到停車場再改用走的。整段都在晚上，登頂能看到台北盆地夜景。</p></div>
 <div><h3>二月初二特別關</h3><p>土地公生日這天山路交通管制，大家都用走的，整條路都是人潮。到了山頂還可以玩換錢母小遊戲。</p></div>
 </div></div></section>
 
-<section class="band tint" id="facts"><div class="in"><div class="head"><h2>同一件事，資料寫得不一樣</h2><p>遊戲裡的史料卡都標了出處。查資料時常常發現不同來源的年份對不上，遊戲沒有替你選邊，而是把各家說法都放上卡片。點一下看看：</p></div>
+<section class="band" id="facts"><div class="in"><div class="head"><h2>同一件事，資料寫得不一樣</h2><p>遊戲裡的史料卡都標了出處。查資料時常常發現不同來源的年份對不上，遊戲沒有替你選邊，而是把各家說法都放上卡片。點一下看看：</p></div>
 <div class="tiles">
 <button type="button" aria-pressed="false" data-q="土地公廟什麼時候蓋的？" data-a="廟方資料寫乾隆元年（1736），也有報導寫乾隆四年（1739）。">
 <b>土地公廟什麼時候蓋的？</b><small>點一下看答案</small></button>
@@ -80,27 +97,27 @@ footer{background:var(--foot);color:#fff;font-size:16px;padding:30px max(5vw,18p
 </div>
 <p style="margin-top:20px">目前的出處多是報導和廟方說法，正式用在教學前，建議再拿方志、廟誌或碑記核對。</p></div></section>
 
-<section class="band" id="install"><div class="in"><div class="head"><h2>手機和電腦</h2></div>
+<section class="band tint" id="install"><div class="in"><div class="head"><h2>手機和電腦</h2></div>
 <div class="cols">
 <div><h3>直接玩</h3><p>用瀏覽器打開「開始玩」的網址就能玩。手機請用直式。</p></div>
 <div><h3>加到主畫面</h3><p>iPhone 用 Safari 按「分享」→「加入主畫面」；Android 用 Chrome 選單裡的「加到主畫面」。打開一次以後，沒網路也能玩。</p></div>
 <div><h3>語音和音效</h3><p>說書人的語音用的是裝置內建的語音合成，不同手機、瀏覽器的聲音會不一樣，有些裝置可能沒有中文語音。開始畫面可以分別關掉音效和語音。</p></div>
 </div></div></section>
 
-<section class="band tint" id="license"><div class="in"><div class="head"><h2>授權</h2>
+<section class="band" id="license"><div class="in"><div class="head"><h2>授權</h2>
 <p>製作人：emmetyu。遊戲為學術研究與教育用途製作，非營利，採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant">CC BY-NC-SA 4.0</a>（姓名標示─非商業性─相同方式分享）授權。你可以免費使用、分享和修改，但要標示原作者、不能用於商業用途，改過的版本要沿用同樣的授權。</p>
 <p>遊戲中出現的地名、宮廟名稱及相關內容，權利屬於原單位，不在授權範圍內。本遊戲與南山福德宮沒有合作或授權關係。遊戲裡的圖都是程式畫的，沒有使用照片。</p>
 <p><a href="https://github.com/emmetyu/hongludi-climb">GitHub 原始碼</a></p></div></div></section>
 </main>
-<footer><div class="in"><span>© 2026 emmetyu　烘爐地登山賽 v1.6 公開版</span><span>CC BY-NC-SA 4.0</span></div></footer>
+<footer><div class="in"><span>© 2026 emmetyu　烘爐地登山賽 v1.7 公開版</span><span>CC BY-NC-SA 4.0</span></div></footer>
 </div>
 
 <div id="en" lang="en" hidden>
-<header class="hero"><div class="in"><nav aria-label="Page"><a href="#en-how">How to play</a><a href="#en-license">License</a><a class="lang" href="#" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></nav>
+<header class="hero"><div class="in"><nav aria-label="Page"><a href="#en-how">How to play</a><a href="#en-keys">Controls</a><a href="#en-license">License</a><a class="lang" href="#" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></nav>
 <div class="top"><div><h1>Hongludi Hill Climb<span>烘爐地登山賽</span></h1>
 <p class="lead">Walk or ride a scooter up Hongludi hill in Zhonghe, New Taipei, race other pilgrims to the Earth God temple, and collect history cards on the way.</p>
 <div class="go"><a class="btn" href="play/">Play</a></div>
-<p class="ver">v1.6 public release. The game is in Traditional Chinese only. Works on phones (portrait) and computers.</p></div>
+<p class="ver">v1.7 public release. The game is in Traditional Chinese only. Works on phones (portrait) and computers.</p></div>
 <img width="250" height="512" src="images/tudigong.webp" alt="The giant Earth God statue at the summit in the game"></div></div></header>
 <main>
 <section class="band" id="en-how"><div class="in"><div class="head"><h2>How to play</h2></div>
@@ -109,11 +126,20 @@ footer{background:var(--foot);color:#fff;font-size:16px;padding:30px max(5vw,18p
 <div><h3>Two eras</h3><p>The early pilgrims era (postwar, when the temple was still small) and the modern era (from Nanshijiao MRT station, at night). The modern era also has an Earth God's birthday stage and a lucky-coin mini game at the summit.</p></div>
 <div><h3>History cards</h3><p>Each card lists its sources. Where sources disagree on a date, the card shows every version instead of picking one.</p></div>
 </div></div></section>
-<section class="band tint" id="en-license"><div class="in"><div class="head"><h2>License</h2>
+<section class="band tint" id="en-keys"><div class="in"><div class="head"><h2>Controls</h2><p>Use the keyboard on a computer and the on-screen buttons on a phone or tablet. Hold your phone upright.</p></div>
+<table class="keys"><thead><tr><th scope="col">Action</th><th scope="col">Keyboard</th><th scope="col">Phone / tablet</th></tr></thead><tbody>
+<tr><th scope="row">Steer</th><td><kbd>←</kbd> <kbd>→</kbd></td><td>◀ ▶ at bottom left</td></tr>
+<tr><th scope="row">Speed up</th><td>Hold <kbd>↑</kbd></td><td>Hold 快走 (walking) or 油門 (scooter), bottom right</td></tr>
+<tr><th scope="row">Slow down</th><td>Hold <kbd>↓</kbd></td><td>Hold 放慢 or 煞車, bottom right</td></tr>
+<tr><th scope="row">Use an item</th><td><kbd>Space</kbd></td><td>Round item button, bottom centre</td></tr>
+<tr><th scope="row">Continue a story</th><td><kbd>Space</kbd> or <kbd>Enter</kbd></td><td>Tap the dialogue box</td></tr>
+<tr><th scope="row">Throw a lucky coin</th><td><kbd>Space</kbd> or <kbd>Enter</kbd></td><td>Tap 投！</td></tr>
+</tbody></table></div></section>
+<section class="band" id="en-license"><div class="in"><div class="head"><h2>License</h2>
 <p>Made by emmetyu for research and education, non-commercial. Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Place names, temple names and related content belong to their owners and are not covered by this license. The game is not affiliated with or licensed by Nanshan Fude Temple. All artwork is drawn in code; no photos are used.</p>
 <p><a href="https://github.com/emmetyu/hongludi-climb">Source on GitHub</a></p></div></div></section>
 </main>
-<footer><div class="in"><span>© 2026 emmetyu · Hongludi Hill Climb v1.6</span><span>CC BY-NC-SA 4.0</span></div></footer>
+<footer><div class="in"><span>© 2026 emmetyu · Hongludi Hill Climb v1.7</span><span>CC BY-NC-SA 4.0</span></div></footer>
 </div>
 <script>
 document.querySelectorAll('.tiles button').forEach(b=>b.addEventListener('click',()=>{
