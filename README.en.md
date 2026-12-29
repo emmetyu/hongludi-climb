@@ -29,6 +29,12 @@ Play your phone in portrait. After you open the game online once, it also works 
 | Continue a story | Space or `Enter` | Tap the dialogue box |
 | Throw a lucky coin | Space or `Enter` | Tap 投！ |
 
+## Why this game was made
+
+This game was made in 2026 to try out ways of turning local history sources into something you can play. Sources often give different years for the same temple, so the game lists each version and lets players compare them. It is non-profit and doesn't collect player data.
+
+Most of the history comes from public sources such as news reports and the temple's own accounts. It hasn't all been checked against local gazetteers and inscriptions, so please check it before using it in class. If you find a mistake, please tell me on [GitHub Issues](https://github.com/emmetyu/hongludi-climb/issues).
+
 See the [changelog](CHANGELOG.md) (in Chinese) for what changed in each version.
 
 ## License
