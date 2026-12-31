@@ -50,6 +50,8 @@
 
 ## 授權
 
+本遊戲由 emmetyu 與 AI（Anthropic Claude）協力開發。題材、玩法設計、史料選擇與查證、試玩修改由作者負責；程式撰寫與部分文字由 AI 協助產生，再經作者審閱。史料卡出處已標示在卡上，說法不一處並列，正式教學使用前請以方志、廟誌核對。
+
 製作人：emmetyu
 
 採用 [CC BY-NC-SA 4.0（姓名標示─非商業性─相同方式分享）](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant)。你可以免費使用、分享和修改，但要標示原作者、不能用於商業用途，改過的版本再分享時要註明修改並沿用同樣的授權。完整條款見 [LICENSE](LICENSE)。

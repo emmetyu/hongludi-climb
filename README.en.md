@@ -39,6 +39,8 @@ See the [changelog](CHANGELOG.md) (in Chinese) for what changed in each version.
 
 ## License
 
+Developed by emmetyu with AI assistance (Anthropic Claude). The author chose the subject, designed the gameplay, selected and checked the historical sources, and play-tested every version; the code and some text were drafted with AI and reviewed by the author. Each history card lists its sources and shows every version where they disagree; please check them against local gazetteers before using the game in teaching.
+
 Made by emmetyu.
 
 Licensed under [CC BY-NC-SA 4.0 (Attribution-NonCommercial-ShareAlike)](https://creativecommons.org/licenses/by-nc-sa/4.0/). You may use, share and adapt the game for free, as long as you credit the author and don't use it commercially. If you share a changed version, say what you changed and use the same license. See [LICENSE](LICENSE) for the full terms.
